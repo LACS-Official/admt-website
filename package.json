@@ -20,7 +20,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "node scripts/sync-checksums.mjs",
+    "prebuild": "node scripts/sync-checksums.mjs || node -e \"console.warn('[checksums] sync skipped, continuing build')\"",
     "build": "astro build",
     "sync:checksums": "node scripts/sync-checksums.mjs",
     "preview": "astro preview",
