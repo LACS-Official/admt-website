@@ -1,0 +1,32 @@
+name: Sync installer checksums
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull checksums from latest ADMT release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-checksums.mjs
+
+      - name: Commit updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- src/data/checksums.json; then
+            echo "Checksums unchanged"
+          else
+            git add src/data/checksums.json
+            git commit -m "chore: sync installer MD5 checksums"
+            git push
+          fi

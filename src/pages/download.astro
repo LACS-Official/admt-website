@@ -2,6 +2,8 @@
 import MainLayout from "@/layouts/MainLayout.astro";
 import { SITE_CONFIG } from "@/config/site";
 import VersionHistory from "@/components/VersionHistory.astro";
+import ChecksumBadge from "@/components/ChecksumBadge.astro";
+import checksumData from "@/data/checksums.json";
 import { softwareVersionApi } from "@/services/versionApi";
 
 // Fetch dynamic data at build/request time
@@ -12,6 +14,25 @@ const versions = dynamicConfig?.allVersions || [];
 
 const { downloadPage } = SITE_CONFIG;
 const { platforms } = downloadPage;
+
+// MD5 values are synced from the actual GitHub Release installers.
+// Never show stale checksums for an older version.
+const checksumFiles = (checksumData.files || {}) as Record<string, { md5?: string; size?: number }>;
+const normalizedLatest = latestVersion.replace(/^v/, "");
+const checksumMatchesVersion = !checksumData.version || checksumData.version.replace(/^v/, "") === normalizedLatest;
+function md5For(extension: string): string | undefined {
+  if (!checksumMatchesVersion) return undefined;
+  const entry = Object.entries(checksumFiles).find(([name]) => name.toLowerCase().endsWith(extension));
+  return entry?.[1]?.md5;
+}
+const md5 = {
+  exe: md5For(".exe"),
+  msi: md5For(".msi"),
+  dmg: md5For(".dmg"),
+  appimage: md5For(".appimage"),
+  deb: md5For(".deb"),
+  rpm: md5For(".rpm"),
+};
 ---
 
 <MainLayout
@@ -149,11 +170,13 @@ const { platforms } = downloadPage;
             >
           </div>
           <div class="space-y-3">
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadExe">
-              {platforms.windows.items[0]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadExe">{platforms.windows.items[0]}</span>
+              <ChecksumBadge md5={md5.exe} />
             </div>
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadMsi">
-              {platforms.windows.items[1]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadMsi">{platforms.windows.items[1]}</span>
+              <ChecksumBadge md5={md5.msi} />
             </div>
           </div>
         </div>
@@ -172,8 +195,9 @@ const { platforms } = downloadPage;
             >
           </div>
           <div class="space-y-3">
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadDmg">
-              {platforms.macos.items[0]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadDmg">{platforms.macos.items[0]}</span>
+              <ChecksumBadge md5={md5.dmg} />
             </div>
           </div>
         </div>
@@ -192,14 +216,17 @@ const { platforms } = downloadPage;
             >
           </div>
           <div class="space-y-3">
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadAppImage">
-              {platforms.linux.items[0]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadAppImage">{platforms.linux.items[0]}</span>
+              <ChecksumBadge md5={md5.appimage} />
             </div>
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadDeb">
-              {platforms.linux.items[1]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadDeb">{platforms.linux.items[1]}</span>
+              <ChecksumBadge md5={md5.deb} />
             </div>
-            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200" data-i18n-key="downloadRpm">
-              {platforms.linux.items[2]}
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-gray-100 dark:border-gray-800 text-sm font-medium text-gray-800 dark:text-gray-200">
+              <span data-i18n-key="downloadRpm">{platforms.linux.items[2]}</span>
+              <ChecksumBadge md5={md5.rpm} />
             </div>
           </div>
         </div>
@@ -208,6 +235,9 @@ const { platforms } = downloadPage;
       <div class="mt-12 text-center">
         <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n-key="downloadFooterMsg">
           {downloadPage.footerMessage}
+        </p>
+        <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
+          MD5 校验码取自 GitHub Releases 对应安装包，随版本发布自动同步。
         </p>
       </div>
     </div>

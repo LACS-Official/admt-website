@@ -1,0 +1,31 @@
+{
+  "version": "1.5.7",
+  "tag": "v1.5.7",
+  "generatedAt": "2026-11-28T12:30:57.173Z",
+  "files": {
+    "ADMT-1.5.7-1.x86_64.rpm": {
+      "md5": "f11b9136197509828efa005c21cb119d",
+      "size": 34724545
+    },
+    "ADMT_1.5.7_aarch64.dmg": {
+      "md5": "e260a3ae7485c4585333f0813da375ec",
+      "size": 37770172
+    },
+    "ADMT_1.5.7_amd64.AppImage": {
+      "md5": "fe849c296db2cb6ff3e141336879b8c5",
+      "size": 114809336
+    },
+    "ADMT_1.5.7_amd64.deb": {
+      "md5": "a67acc1520a774d1228a3e7a830692cd",
+      "size": 34720016
+    },
+    "ADMT_1.5.7_x64-setup.exe": {
+      "md5": "cc0a5853db9e643395dfe85d2a07c4ae",
+      "size": 22802793
+    },
+    "ADMT_1.5.7_x64_zh-CN.msi": {
+      "md5": "35b610f3c0b6100c1380a3056d0a7d78",
+      "size": 27217920
+    }
+  }
+}

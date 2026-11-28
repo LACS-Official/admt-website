@@ -20,7 +20,9 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "prebuild": "node scripts/sync-checksums.mjs",
     "build": "astro build",
+    "sync:checksums": "node scripts/sync-checksums.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "deploy": "node scripts/deploy.js",
