@@ -10,7 +10,13 @@ date: "2024-01-15"
 
 # Windows 安装指南
 
-本指南将帮助您在Windows系统上安装和配置玩机管家。
+本指南将帮助您在 Windows 系统上安装和配置玩机管家。
+
+| 平台 | 安装包 | 指南 |
+|------|--------|------|
+| Windows | `.exe` / `.msi` | 当前页 |
+| macOS | `.dmg`（Apple 芯片） | [macOS 安装指南](/docs/installation/macos) |
+| Linux | `.deb` / `.rpm` / `.AppImage` | [Linux 安装指南](/docs/installation/linux) |
 
 ## 📋 系统要求
 
@@ -37,12 +43,12 @@ date: "2024-01-15"
 1. 访问 [官方下载页面](../../download)
 2. 选择 **Windows 版本**
 3. 点击 **下载安装程序** 按钮
-4. 下载 `玩机管家-Setup.exe` 文件（约45MB）
+4. 下载 `ADMT_<版本>_x64-setup.exe`（约 22 MB）或 `ADMT_<版本>_x64_zh-CN.msi`
 
 ## 🔧 安装步骤
 
 ### 步骤 1: 运行安装程序
-1. 双击下载的 `玩机管家-Setup.exe` 文件
+1. 双击下载的 `ADMT_<版本>_x64-setup.exe` 文件
 2. 如果出现Windows安全提示，点击 **"更多信息"** → **"仍要运行"**
 3. 在用户账户控制(UAC)提示中点击 **"是"**
 
@@ -114,7 +120,7 @@ date: "2024-01-15"
 1. 在开始菜单中找到 **"玩机管家"**
 2. 启动程序，确认界面正常显示
 3. 检查版本信息：**帮助** → **关于**
-4. 确认版本号为 **1.5.7**
+4. 确认版本号为 **1.5.8**
 
 ### 测试基本功能
 1. **设备检测**: 连接Android设备，查看是否被识别
@@ -162,4 +168,6 @@ date: "2024-01-15"
 
 ---
 
-如果遇到其他问题，请查看 [故障排除指南](../troubleshooting/) 或联系技术支持。
+如果遇到其他问题，请查看 [故障排除指南](../troubleshooting/faq) 或通过 [联系页面](../../contact) 反馈。
+
+其他平台：[macOS 安装指南](/docs/installation/macos) · [Linux 安装指南](/docs/installation/linux)

@@ -12,6 +12,8 @@ date: "2024-01-15"
 
 在安装玩机管家之前，请确保您的系统满足以下要求。
 
+各平台详细步骤：[Windows 安装指南](/docs/installation/windows) · [macOS 安装指南](/docs/installation/macos) · [Linux 安装指南](/docs/installation/linux)
+
 ## 🖥️ 操作系统要求
 
 ### Windows
@@ -21,12 +23,13 @@ date: "2024-01-15"
 
 ### macOS
 - **最低要求**: macOS 12 Monterey 或更高
-- **架构**: Apple 芯片 (arm64)
+- **架构**: Apple 芯片 (arm64)，当前不提供 Intel (x86_64) 官方构建
 - **安装包**: 磁盘映像 (.dmg)
 
 ### Linux
-- **支持发行版**: Ubuntu 20.04+, Debian 11+, CentOS 8+
+- **支持发行版**: Ubuntu 22.04+, Debian 12+, Fedora 38+, Arch Linux 等
 - **架构**: x86_64
+- **运行库**: WebKitGTK 4.1、GTK 3
 - **安装包**: AppImage / deb / rpm
 
 ## 💾 硬件要求
