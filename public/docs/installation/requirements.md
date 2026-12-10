@@ -23,8 +23,9 @@ date: "2024-01-15"
 
 ### macOS
 - **最低要求**: macOS 12 Monterey 或更高
-- **架构**: Apple 芯片 (arm64)，当前不提供 Intel (x86_64) 官方构建
-- **安装包**: 磁盘映像 (.dmg)
+- **架构**: Apple 芯片 (arm64) 与 Intel (x86_64) 均提供官方构建，需下载对应架构的安装包
+- **安装包**: 磁盘映像 (.dmg) — `ADMT_<版本>_aarch64.dmg` / `ADMT_<版本>_x64.dmg`
+- **Intel 支持窗口**: macOS 26 (Tahoe) 是最后一个支持 Intel Mac 的系统版本，macOS 27 起仅支持 Apple 芯片
 
 ### Linux
 - **支持发行版**: Ubuntu 22.04+, Debian 12+, Fedora 38+, Arch Linux 等

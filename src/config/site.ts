@@ -305,8 +305,8 @@ export const SITE_CONFIG = {
         name: "macOS",
         status: "stable",
         supportText: "稳定版本",
-        requirement: "macOS 12.0+ (Apple 芯片)",
-        items: ["磁盘映像 (.dmg)"],
+        requirement: "macOS 12.0+ · Apple 芯片 / Intel",
+        items: ["Apple 芯片 (.dmg · arm64)", "Intel (.dmg · x64)"],
       },
       linux: {
         id: "linux",

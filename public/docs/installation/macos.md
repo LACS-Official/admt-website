@@ -1,8 +1,8 @@
 ---
 title: "macOS 安装指南"
-description: "在 macOS（Apple 芯片）上安装玩机管家的详细步骤"
+description: "在 macOS（Apple 芯片 / Intel）上安装玩机管家的详细步骤"
 category: "安装"
-tags: ["macOS", "安装", "Apple Silicon"]
+tags: ["macOS", "安装", "Apple Silicon", "Intel"]
 icon: "🍎"
 order: 3
 date: "2026-12-10"
@@ -10,30 +10,43 @@ date: "2026-12-10"
 
 # macOS 安装指南
 
-本指南适用于搭载 Apple 芯片（M1 / M2 / M3 / M4）的 Mac。当前官方只提供 arm64 构建，Intel Mac 暂不提供安装包。
+本指南适用于两类 Mac：搭载 **Apple 芯片**（M1 / M2 / M3 / M4 / M5 等 arm64）的机型，以及仍在支持期内的 **Intel** 机型（x86_64）。官方为两种架构分别提供安装包，下载时请对应选择。
+
+## 先确认你的 Mac 是什么芯片
+
+点击左上角 **  → 关于本机**：
+
+- 显示 **芯片：Apple M1 / M2 / M3 / M4 / M5** → 下载 **Apple 芯片（arm64）** 版
+- 显示 **处理器：Intel Core i5 / i7 / i9 / Xeon** → 下载 **Intel（x86_64）** 版
+
+两种包不能混用：arm64 包在 Intel Mac 上无法启动（macOS 的 Rosetta 只做 x86_64 → arm64 单向转译，不能反向）。
 
 ## 系统要求
 
 - **操作系统**：macOS 12 Monterey 或更高版本
-- **处理器**：Apple 芯片（arm64）
+- **处理器**：Apple 芯片（arm64）或 Intel 64 位（x86_64）
 - **内存**：4 GB 起，推荐 8 GB
 - **磁盘**：至少 300 MB 可用空间
 - **连接方式**：USB 数据线（有线调试），或手机与 Mac 处于同一 Wi-Fi（无线调试）
 
 > 安装包内的 ADB、Fastboot 与 scrcpy 已随应用打包，无需额外安装 Homebrew 或 Android SDK。
 
+> **Intel 用户注意**：macOS 26 (Tahoe) 是最后一个支持 Intel Mac 的系统版本，macOS 27 起苹果不再支持 Intel 机型。官方 x86_64 安装包会随 Intel 支持窗口持续提供到该窗口结束。
+
 ## 下载
 
 1. 打开 [官方下载页](../../download)
-2. 选择 **macOS（Apple 芯片）**
-3. 下载 `ADMT_<版本>_aarch64.dmg`（约 36 MB）
-4. 可对照下载页的 SHA-256 校验值确认文件完整
+2. 按上面确认的芯片选择 **macOS（Apple 芯片）** 或 **macOS（Intel）**
+3. 下载对应安装包：
+   - Apple 芯片：`ADMT_<版本>_aarch64.dmg`（约 36 MB）
+   - Intel：`ADMT_<版本>_x64.dmg`
+4. 可对照下载页的校验值确认文件完整
 
 ## 安装
 
 ### 步骤 1：挂载磁盘映像
 
-双击 `ADMT_<版本>_aarch64.dmg`，系统会打开一个包含 ADMT 图标的窗口。
+双击对应的 `.dmg` 文件，系统会打开一个包含 ADMT 图标的窗口。
 
 ### 步骤 2：拖入应用程序
 
@@ -67,7 +80,9 @@ xattr -dr com.apple.quarantine /Applications/ADMT.app
 
 应用启动后会检查更新。检测到新版本时，按弹窗提示下载并安装，更新完成后应用会自动重启。
 
-也可以重新下载最新 `.dmg`，退出旧版本后将 ADMT 拖入应用程序文件夹覆盖安装。用户配置与日志会保留。
+更新包按本机架构分发：Apple 芯片的 Mac 只会拿到 arm64 更新包，Intel Mac 只会拿到 x86_64 更新包，无需手动区分。
+
+也可以重新下载最新 `.dmg`，退出旧版本后将 ADMT 拖入应用程序文件夹覆盖安装（**同样要选对架构**）。用户配置与日志会保留。
 
 ## 卸载
 
@@ -100,7 +115,16 @@ rm -rf ~/Library/Logs/com.lacs.admt
 
 ### Intel Mac 可以使用吗
 
-当前官方构建仅支持 Apple 芯片。Intel Mac 可暂时使用 Windows 或 Linux 版本，或按仓库说明自行从源码构建 x86_64 版本。
+可以，请下载 **`ADMT_<版本>_x64.dmg`**（Intel 版）。注意：
+
+- macOS 26 (Tahoe) 是最后一个支持 Intel Mac 的系统版本，且仅覆盖 MacBook Pro 13" 2020（四雷雳3）、MacBook Pro 16" 2019、iMac 27" 2020、Mac Pro 2019 这 4 款机型；macOS 27 起苹果不再支持 Intel 机型
+- 安装包未做 Apple 公证，首次启动同样需要按上面的 Gatekeeper 方式放行
+- 如果下载了 arm64 包装到 Intel Mac 上，会提示“无法打开”，换 x64 版即可
+
+### 装错了架构会怎样
+
+- **arm64 包装到 Intel Mac**：应用无法启动，系统提示架构不兼容
+- **x64 包装到 Apple 芯片 Mac**：可以启动（依赖 Rosetta 2），但性能与资源占用不如原生 arm64，建议换回 arm64 版
 
 ---
 
