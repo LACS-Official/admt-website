@@ -1,3 +1,14 @@
+---
+title: "Recovery 模式"
+description: "恢复环境的架构、官方与第三方 Recovery 的差异与可用操作"
+author: "玩机管家团队"
+date: "2026-12-10"
+category: "设备连接"
+tags: ["Recovery", "卡刷", "双清"]
+icon: "🔄"
+order: 3
+---
+
 # Recovery模式连接指南
 
 ## 概述

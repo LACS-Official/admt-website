@@ -458,6 +458,23 @@ export function getAllDocuments(): ParsedMarkdown[] {
 }
 
 /**
+ * 文档分组的中文标题映射（目录名 → 侧边栏分组标题）
+ */
+const DOC_SECTION_TITLES: Record<string, string> = {
+  'user-guide': '开始使用',
+  features: '功能介绍',
+  workflow: '操作流程',
+  installation: '安装指南',
+  device: '设备连接',
+  troubleshooting: '帮助与排障'
+};
+
+/**
+ * 文档分组的展示顺序，未列出的目录排在最后
+ */
+const DOC_SECTION_ORDER = ['user-guide', 'features', 'workflow', 'installation', 'device', 'troubleshooting'];
+
+/**
  * 生成动态导航配置
  * 基于文件系统结构生成导航
  */
@@ -468,7 +485,8 @@ export function generateDocsNavigation() {
   for (const node of docsTree) {
     if (node.isDirectory && node.children) {
       const section = {
-        title: node.markdown?.frontmatter.title || formatTitle(node.name),
+        title: DOC_SECTION_TITLES[node.name] || node.markdown?.frontmatter.title || formatTitle(node.name),
+        rank: DOC_SECTION_ORDER.indexOf(node.name) + 1 || DOC_SECTION_ORDER.length + 1,
         items: [] as any[]
       };
 
@@ -486,21 +504,27 @@ export function generateDocsNavigation() {
         navigation.push(section);
       }
     } else if (!node.isDirectory && node.markdown) {
-      // 顶级文档
-      if (!navigation.find(section => section.title === '开始使用')) {
-        navigation.unshift({
-          title: '开始使用',
+      // 顶级文档（README 等）单独归入「文档首页」分组
+      let indexSection = navigation.find((section) => section.rank === 0);
+      if (!indexSection) {
+        indexSection = {
+          title: '文档首页',
+          rank: 0,
           items: []
-        });
+        };
+        navigation.unshift(indexSection);
       }
 
-      navigation[0].items.push({
+      indexSection.items.push({
         name: node.markdown.frontmatter.title || formatTitle(node.name),
         href: `/docs/${node.slug}`,
         icon: node.markdown.frontmatter.icon || '📖'
       });
     }
   }
+
+  // 按预设顺序排列分组：文档首页 → 开始使用 → 功能介绍 → 操作流程 → 安装指南 → 设备连接 → 帮助
+  navigation.sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
 
   return navigation;
 }

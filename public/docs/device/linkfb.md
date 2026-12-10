@@ -1,3 +1,14 @@
+---
+title: "Fastboot 模式"
+description: "引导加载程序模式下的协议原理、子模式差异与连接要点"
+author: "玩机管家团队"
+date: "2026-12-10"
+category: "设备连接"
+tags: ["Fastboot", "Bootloader", "刷机"]
+icon: "⚡"
+order: 2
+---
+
 # Fastboot模式连接指南
 
 ## 概述

@@ -3,6 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import SimpleAnnouncementBanner from "@/components/SimpleAnnouncementBanner.astro";
+import DocumentSearch from "@/components/DocumentSearch.astro";
 
 export interface Props {
   title: string;
@@ -25,44 +26,45 @@ try {
   // 回退到静态导航
   docsNavigation = [
     {
+      title: "文档首页",
+      items: [{ name: "文档中心", href: "/docs", icon: "📚" }],
+    },
+    {
       title: "开始使用",
       items: [
-        { name: "介绍", href: "/docs", icon: "📖" },
-        { name: "安装指南", href: "/docs/installation/windows", icon: "🔧" },
         {
           name: "快速入门",
           href: "/docs/user-guide/getting-started",
           icon: "🚀",
         },
+        { name: "功能总览", href: "/docs/features/overview", icon: "✨" },
+        {
+          name: "首次连接流程",
+          href: "/docs/workflow/first-connection",
+          icon: "🔄",
+        },
+      ],
+    },
+    {
+      title: "安装指南",
+      items: [
+        { name: "系统要求", href: "/docs/installation/requirements", icon: "💻" },
+        { name: "Windows 安装指南", href: "/docs/installation/windows", icon: "🪟" },
+        { name: "macOS 安装指南", href: "/docs/installation/macos", icon: "🍎" },
+        { name: "Linux 安装指南", href: "/docs/installation/linux", icon: "🐧" },
       ],
     },
     {
       title: "设备连接",
       items: [
-        {
-          name: "开机连接",
-          href: "/docs/device/linksys",
-          icon: "🔌",
-        },
-        {
-          name: "Fastboot 连接",
-          href: "/docs/device/linkfb",
-          icon: "⚡",
-        },
-        {
-          name: "Recovery 连接",
-          href: "/docs/device/linkrec",
-          icon: "🔄",
-        },
-        {
-          name: "EDL 模式连接",
-          href: "/docs/device/linkedl",
-          icon: "🛠️",
-        },
+        { name: "系统模式（ADB）", href: "/docs/device/linksys", icon: "🔌" },
+        { name: "Fastboot 模式", href: "/docs/device/linkfb", icon: "⚡" },
+        { name: "Recovery 模式", href: "/docs/device/linkrec", icon: "🔄" },
+        { name: "EDL / 9008 模式", href: "/docs/device/linkedl", icon: "🛠️" },
       ],
     },
     {
-      title: "帮助",
+      title: "帮助与排障",
       items: [
         { name: "常见问题", href: "/docs/troubleshooting/faq", icon: "❓" },
         { name: "联系支持", href: "/contact", icon: "💬" },
@@ -133,6 +135,11 @@ const currentUrl = Astro.url.pathname;
           <!-- 侧边栏导航 -->
           <aside class="lg:w-64 flex-shrink-0">
             <div class="sticky top-20">
+              <!-- 文档搜索 -->
+              <div class="mb-4 hidden lg:block">
+                <DocumentSearch placeholder="搜索文档..." />
+              </div>
+
               <!-- 移动端菜单按钮 -->
               <div class="lg:hidden mb-4">
                 <button

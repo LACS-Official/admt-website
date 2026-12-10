@@ -1,4 +1,6 @@
 ---
+import { getAllDocuments } from '@/utils/markdown';
+
 export interface Props {
   placeholder?: string;
   className?: string;
@@ -8,6 +10,14 @@ const {
   placeholder = '搜索文档...', 
   className = '' 
 } = Astro.props;
+
+// 构建时从 public/docs 扫描全部文档，新增文档自动进入搜索索引
+const docsIndex = getAllDocuments().map((doc) => ({
+  title: doc.frontmatter.title || doc.slug,
+  url: `/docs/${doc.slug}`,
+  excerpt: doc.excerpt || '',
+  category: doc.frontmatter.category || '文档'
+}));
 ---
 
 <div class={`document-search ${className}`}>
@@ -50,7 +60,7 @@ const {
   </div>
 </div>
 
-<script>
+<script define:vars={{ docsIndex }}>
   document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('doc-search-input') as HTMLInputElement;
     const searchResults = document.getElementById('search-results') as HTMLElement;
@@ -62,33 +72,8 @@ const {
     let currentResults: any[] = [];
     let selectedIndex = -1;
 
-    // 模拟文档数据 - 在实际应用中，这应该从API获取
-    const documents = [
-      {
-        title: 'EDL模式连接指南',
-        url: '/docs/device/edl',
-        excerpt: 'EDL (Emergency Download Mode) 是高通芯片设备的紧急下载模式...',
-        category: '设备连接'
-      },
-      {
-        title: 'Fastboot模式连接指南',
-        url: '/docs/device/fastboot',
-        excerpt: 'Fastboot是Android设备的引导加载程序模式...',
-        category: '设备连接'
-      },
-      {
-        title: 'Recovery模式连接指南',
-        url: '/docs/device/rec',
-        excerpt: 'Recovery模式是Android设备的恢复环境...',
-        category: '设备连接'
-      },
-      {
-        title: '系统模式连接指南',
-        url: '/docs/device/sys',
-        excerpt: '系统模式是Android设备的正常运行状态...',
-        category: '设备连接'
-      }
-    ];
+    // 文档索引由构建时注入（全量 public/docs）
+    const documents = docsIndex;
 
     // 搜索功能
     function performSearch(query: string) {
