@@ -1,7 +1,7 @@
 {
   "version": "1.5.8",
   "tag": "v1.5.8",
-  "generatedAt": "2026-12-06T06:21:10.098Z",
+  "generatedAt": "2026-12-10T08:58:45.007Z",
   "files": {
     "ADMT-1.5.8-1.x86_64.rpm": {
       "md5": "8ea0412acc3b1fae9bd3e43c85fe1809",
@@ -22,6 +22,10 @@
     "ADMT_1.5.8_x64-setup.exe": {
       "md5": "9c3042bd63b021345c8e1c701027c189",
       "size": 22857030
+    },
+    "ADMT_1.5.8_x64.dmg": {
+      "md5": "6ad51701042449f365fd61fffdc5efba",
+      "size": 38883054
     },
     "ADMT_1.5.8_x64_zh-CN.msi": {
       "md5": "cca4b9c086b08459e0f311bec48aa1b5",

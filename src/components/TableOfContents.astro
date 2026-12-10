@@ -8,231 +8,235 @@ export interface Props {
 
 const { items, className = '' } = Astro.props;
 
-// 递归渲染目录项
-function renderTocItems(tocItems: TableOfContentsItem[]): string {
-  if (!tocItems || tocItems.length === 0) return '';
-  
-  return tocItems.map(item => {
-    const children = item.children && item.children.length > 0 
-      ? `<ul class="toc-list">${renderTocItems(item.children)}</ul>`
-      : '';
-    
-    return `<li class="toc-item">
-      <a href="#${item.id}" class="toc-link toc-level-${item.level}" data-level="${item.level}">
-        ${item.text}
-      </a>
-      ${children}
-    </li>`;
-  }).join('');
+/** 目录最多展示到 h4，更深的层级折进父级，避免窄栏里疯狂缩进 */
+const MAX_LEVEL = 4;
+
+/**
+ * h1 就是页面标题本身，再在目录里重复一次既占地方又要多缩进一层，
+ * 所以直接把 h1 的子项提升到顶层。
+ */
+function promoteTitle(items: TableOfContentsItem[]): TableOfContentsItem[] {
+  const result: TableOfContentsItem[] = [];
+  for (const item of items) {
+    if (item.level <= 1) {
+      result.push(...promoteTitle(item.children ?? []));
+    } else {
+      result.push({ ...item, children: promoteTitle(item.children ?? []) });
+    }
+  }
+  return result;
 }
 
-const tocHtml = renderTocItems(items);
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** 目录项用 set:html 注入，样式必须写成全局规则（见下方 style is:global） */
+function renderTocItems(tocItems: TableOfContentsItem[]): string {
+  if (!tocItems || tocItems.length === 0) return '';
+
+  return tocItems
+    .map((item) => {
+      const level = Math.min(item.level, MAX_LEVEL);
+      const children =
+        item.children && item.children.length > 0
+          ? `<ul class="toc-list">${renderTocItems(item.children)}</ul>`
+          : '';
+
+      return `<li class="toc-item"><a href="#${encodeURIComponent(item.id)}" class="toc-link toc-level-${level}" data-level="${level}">${escapeHtml(item.text)}</a>${children}</li>`;
+    })
+    .join('');
+}
+
+const tocHtml = renderTocItems(promoteTitle(items ?? []));
 ---
 
-{items && items.length > 0 && (
-  <div class={`table-of-contents ${className}`}>
-    <div class="toc-header">
-      <h3 class="toc-title">目录</h3>
-      <button class="toc-toggle lg:hidden" aria-label="切换目录显示">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </button>
+{
+  tocHtml && (
+    <div class={`table-of-contents ${className}`}>
+      <div class="toc-header">
+        <h3 class="toc-title">目录</h3>
+        <button class="toc-toggle lg:hidden" aria-label="切换目录显示">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+      <nav class="toc-nav" aria-label="文档目录">
+        <ul class="toc-list" set:html={tocHtml} />
+      </nav>
     </div>
-    <nav class="toc-nav" aria-label="文档目录">
-      <ul class="toc-list" set:html={tocHtml} />
-    </nav>
-  </div>
-)}
+  )
+}
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // 目录切换功能（移动端）
-    const tocToggle = document.querySelector('.toc-toggle') as HTMLButtonElement;
-    const tocNav = document.querySelector('.toc-nav') as HTMLElement;
+  function initToc() {
+    const tocToggle = document.querySelector('.toc-toggle') as HTMLButtonElement | null;
+    const tocNav = document.querySelector('.toc-nav') as HTMLElement | null;
 
     if (tocToggle && tocNav) {
-      tocToggle.addEventListener('click', function(this: HTMLButtonElement) {
+      tocToggle.addEventListener('click', function (this: HTMLButtonElement) {
         tocNav.classList.toggle('hidden');
-
-        // 旋转箭头
-        const icon = this.querySelector('svg') as SVGElement;
+        const icon = this.querySelector('svg') as SVGElement | null;
         if (icon) {
           icon.style.transform = tocNav.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
         }
       });
     }
 
-    // 目录项点击统计
-    const tocLinks = document.querySelectorAll('.toc-link');
-    tocLinks.forEach(link => {
-      link.addEventListener('click', function(this: HTMLAnchorElement) {
-        // 可以在这里添加分析代码
-        console.log('TOC clicked:', this.textContent, this.getAttribute('href'));
-      });
-    });
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+    if (tocLinks.length === 0) return;
 
-    // 目录高亮同步
+    // 只跟踪目录里实际存在的锚点目标，避免页面其他带 id 的标题（如弹窗标题）干扰定位
+    const targets = tocLinks
+      .map((link) => ({
+        link,
+        el: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+      }))
+      .filter((entry): entry is { link: HTMLAnchorElement; el: HTMLElement } => entry.el !== null);
+    if (targets.length === 0) return;
+
+    let activeLink: HTMLAnchorElement | null = null;
+
     function updateTocHighlight() {
-      const headings = document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]');
-      const tocLinks = document.querySelectorAll('.toc-link');
-      
-      if (headings.length === 0 || tocLinks.length === 0) return;
-
-      let activeHeading = null;
-      const scrollTop = window.pageYOffset;
-      
-      // 找到当前最接近的标题
-      for (let i = headings.length - 1; i >= 0; i--) {
-        const heading = headings[i];
-        const rect = heading.getBoundingClientRect();
-        const offsetTop = rect.top + scrollTop;
-        
-        if (scrollTop >= offsetTop - 100) {
-          activeHeading = heading;
+      // 取最后一个已经滚过顶部（留 120px 余量）的目录目标
+      let next: HTMLAnchorElement | null = null;
+      for (const { link, el } of targets) {
+        if (el.getBoundingClientRect().top <= 120) {
+          next = link;
+        } else {
           break;
         }
       }
+      // 还在页面顶部时没有任何目标越过判定线，高亮第一项而不是全灭
+      if (!next) next = targets[0].link;
 
-      // 更新目录链接状态
-      tocLinks.forEach(link => {
-        link.classList.remove('active');
-        
-        if (activeHeading) {
-          const href = link.getAttribute('href');
-          if (href === '#' + activeHeading.id) {
-            link.classList.add('active');
-            
-            // 确保活动项可见
-            link.scrollIntoView({
-              behavior: 'smooth',
-              block: 'nearest'
-            });
-          }
-        }
-      });
-    }
+      if (next === activeLink) return;
 
-    // 节流函数
-    function throttle(func: Function, limit: number) {
-      let inThrottle: boolean;
-      return function(this: any) {
-        const args = arguments;
-        const context = this;
-        if (!inThrottle) {
-          func.apply(context, args);
-          inThrottle = true;
-          setTimeout(() => inThrottle = false, limit);
+      activeLink?.classList.remove('active');
+      activeLink = next;
+      activeLink?.classList.add('active');
+
+      // 只调整目录自身的滚动位置，避免带动整页滚动
+      if (activeLink && tocNav) {
+        const linkTop = activeLink.offsetTop;
+        const linkBottom = linkTop + activeLink.offsetHeight;
+        if (linkTop < tocNav.scrollTop || linkBottom > tocNav.scrollTop + tocNav.clientHeight) {
+          tocNav.scrollTo({ top: Math.max(0, linkTop - tocNav.clientHeight / 2), behavior: 'smooth' });
         }
       }
     }
 
-    // 监听滚动事件
-    window.addEventListener('scroll', throttle(updateTocHighlight, 100));
-    
-    // 初始化高亮
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          ticking = false;
+          updateTocHighlight();
+        });
+      },
+      { passive: true }
+    );
+
     updateTocHighlight();
-  });
+  }
+
+  // dev 模式下模块脚本可能在 DOMContentLoaded 之后才执行，两种情况都要初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToc);
+  } else {
+    initToc();
+  }
 </script>
 
-<style>
+<style is:global>
+  /* set:html 注入的列表拿不到 Astro 作用域属性，所以这里必须用全局样式，
+     所有选择器都以 .table-of-contents 前缀收口，避免污染正文。 */
   .table-of-contents {
-    @apply bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700;
+    @apply rounded-xl border border-gray-200 bg-gray-50/80 p-2.5 dark:border-gray-700 dark:bg-gray-800/60;
   }
 
-  .toc-header {
-    @apply flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700;
+  .table-of-contents .toc-header {
+    @apply flex items-center gap-2 px-1 pb-1.5;
   }
 
-  .toc-title {
-    @apply text-lg font-semibold text-gray-900 dark:text-gray-100 m-0;
+  .table-of-contents .toc-title {
+    @apply m-0 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400;
   }
 
-  .toc-toggle {
-    @apply p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors duration-150;
+  .table-of-contents .toc-toggle {
+    @apply ml-auto p-1 text-gray-500 transition-colors duration-150 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200;
   }
 
-  .toc-nav {
-    @apply p-4;
+  .table-of-contents .toc-nav {
+    @apply max-h-[70vh] overflow-y-auto pr-0.5;
   }
 
-  .toc-list {
-    @apply list-none p-0 m-0 space-y-1;
+  .table-of-contents .toc-list {
+    @apply m-0 list-none p-0;
   }
 
-  .toc-item {
-    @apply relative;
+  .table-of-contents .toc-item {
+    @apply m-0 p-0;
   }
 
-  .toc-link {
-    @apply block py-1.5 px-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-all duration-150 no-underline;
-    text-decoration: none;
+  .table-of-contents .toc-link {
+    @apply relative block break-words rounded-md py-1.5 pr-2 text-[13px] leading-5 text-gray-600 no-underline transition-colors duration-150;
+    @apply hover:bg-white hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/60 dark:hover:text-gray-100;
   }
 
-  .toc-link.active {
-    @apply text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 font-medium;
+  /* 缩进只加在文字上，嵌套 ul 不再额外占位，窄栏也能一行放下 */
+  .table-of-contents .toc-level-2 {
+    @apply pl-3;
   }
 
-  .toc-link.active::before {
-    @apply absolute left-0 top-0 bottom-0 w-0.5 bg-blue-600 dark:bg-blue-400 rounded-r;
+  .table-of-contents .toc-level-3 {
+    @apply pl-6;
+  }
+
+  .table-of-contents .toc-level-4 {
+    @apply pl-9;
+  }
+
+  .table-of-contents .toc-link.active {
+    @apply bg-blue-50 font-medium text-blue-700 dark:bg-blue-900/25 dark:text-blue-300;
+  }
+
+  .table-of-contents .toc-link.active::before {
     content: '';
+    @apply absolute bottom-1.5 left-0 top-1.5 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400;
   }
 
-  /* 层级缩进 */
-  .toc-level-1 { @apply ml-0; }
-  .toc-level-2 { @apply ml-4; }
-  .toc-level-3 { @apply ml-8; }
-  .toc-level-4 { @apply ml-12; }
-  .toc-level-5 { @apply ml-16; }
-  .toc-level-6 { @apply ml-20; }
-
-  /* 响应式调整 */
-  @media (max-width: 1024px) {
-    .toc-nav {
-      @apply hidden;
-    }
-    
-    .toc-nav:not(.hidden) {
-      @apply block;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toc-level-2 { @apply ml-2; }
-    .toc-level-3 { @apply ml-4; }
-    .toc-level-4 { @apply ml-6; }
-    .toc-level-5 { @apply ml-8; }
-    .toc-level-6 { @apply ml-10; }
-  }
-
-  /* 滚动条样式 */
-  .toc-nav {
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-
-  .toc-nav::-webkit-scrollbar {
+  .table-of-contents .toc-nav::-webkit-scrollbar {
     width: 4px;
   }
 
-  .toc-nav::-webkit-scrollbar-track {
+  .table-of-contents .toc-nav::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .toc-nav::-webkit-scrollbar-thumb {
-    background: #cbd5e0;
-    border-radius: 2px;
+  .table-of-contents .toc-nav::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300 dark:bg-gray-600;
   }
 
-  .dark .toc-nav::-webkit-scrollbar-thumb {
-    background: #4a5568;
+  .table-of-contents .toc-nav::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400 dark:bg-gray-500;
   }
 
-  .toc-nav::-webkit-scrollbar-thumb:hover {
-    background: #a0aec0;
-  }
+  @media (max-width: 1024px) {
+    .table-of-contents .toc-nav {
+      @apply hidden;
+    }
 
-  .dark .toc-nav::-webkit-scrollbar-thumb:hover {
-    background: #2d3748;
+    .table-of-contents .toc-nav:not(.hidden) {
+      @apply block;
+    }
   }
 </style>

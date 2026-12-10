@@ -1,461 +1,197 @@
 ---
 /**
- * 简化版公告横幅组件
- * 用于测试和确保公告功能正常工作
+ * 公告横幅组件
+ * 右上角置顶的小横幅：只显示最新一条公告的图标、标题、两行摘要与日期，
+ * 不再占用整行宽度、不推挤页头，关闭后当天不再提示。
  */
 ---
 
-<!-- 公告横幅 - 只在有真实API数据时显示 -->
 <div
   id="announcement-banner"
-  class="announcement-banner fixed top-0 left-0 right-0 z-50 bg-black bg-opacity-80 dark:bg-white dark:bg-opacity-10 shadow-xl backdrop-blur-sm transform -translate-y-full transition-transform duration-500 ease-out"
-  style="display: none;"
+  class="fixed right-4 top-20 z-50 hidden w-[min(22rem,calc(100vw-2rem))] origin-top-right"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-    <!-- 倒计时显示 -->
-    <div
-      id="countdown-display"
-      class="absolute top-3 right-6 text-white text-xs font-bold bg-black bg-opacity-30 rounded-full w-7 h-7 flex items-center justify-center opacity-70 transition-all duration-300 hover:opacity-90 hover:scale-110"
-      style="display: none; font-family: 'Courier New', monospace;"
-    >
-      <span id="countdown-number" style="transition: transform 0.15s ease-out;"
-        >5</span
+  <div
+    class="rounded-xl border border-gray-200/80 bg-white/95 shadow-lg shadow-black/10 backdrop-blur-sm dark:border-gray-700/80 dark:bg-gray-800/95"
+  >
+    <div class="flex items-start gap-3 p-3.5">
+      <div
+        id="announcement-icon"
+        class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-base dark:bg-blue-900/40"
       >
-    </div>
-
-    <div id="announcement-content" class="announcement-content">
-      <!-- 公告内容将通过JavaScript动态插入 -->
+        📢
+      </div>
+      <div class="min-w-0 flex-1">
+        <div
+          class="flex items-start justify-between gap-2"
+        >
+          <div
+            id="announcement-title"
+            class="truncate text-sm font-semibold text-gray-900 dark:text-white"
+          >
+            公告
+          </div>
+          <button
+            id="announcement-close"
+            class="-mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+            aria-label="关闭公告"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div
+          id="announcement-content"
+          class="mt-1 text-xs leading-5 text-gray-600 line-clamp-2 dark:text-gray-300"
+        >
+        </div>
+        <div class="mt-1.5 flex items-center gap-2 text-[11px]">
+          <span
+            id="announcement-type"
+            class="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+          ></span>
+          <span id="announcement-date" class="text-gray-400 dark:text-gray-500"
+          ></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- 无公告状态提示 - 仅用于调试，正常情况下不显示 -->
-<div
-  id="no-announcements-debug"
-  class="hidden fixed top-4 right-4 z-40 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-4 py-2 rounded-lg text-sm"
->
-  暂无公告
-</div>
-
-<script is:inline>
-  // 公告横幅管理 - 仅使用真实API数据
+<script>
+  // 右上角小横幅：拉取最新公告，可关闭，关闭状态当天内有效
   document.addEventListener("DOMContentLoaded", function () {
-    console.log("Loading announcements from API...");
-
     const banner = document.getElementById("announcement-banner");
-    const content = document.getElementById("announcement-content");
-    const debugElement = document.getElementById("no-announcements-debug");
-    const countdownDisplay = document.getElementById("countdown-display");
-    const countdownNumber = document.getElementById("countdown-number");
+    if (!banner) return;
 
-    // 自动消失配置
-    const AUTO_HIDE_DELAY = 2; // 秒后自动消失
-    let countdownTimer = null;
-    let currentCountdown = AUTO_HIDE_DELAY;
-    let isPaused = false;
-    let isManuallyHidden = false;
-
-    if (!banner || !content) {
-      console.error("Banner elements not found");
-      return;
+    // 当天已手动关闭过则不再展示
+    const DISMISS_KEY = "admt-announcement-dismissed";
+    try {
+      const dismissed = localStorage.getItem(DISMISS_KEY);
+      if (dismissed === new Date().toDateString()) return;
+    } catch {
+      /* localStorage 不可用时忽略 */
     }
 
-    // 从API获取公告数据
-    fetch(
-      "https://api-g.lacs.cc/app/software/id/1/announcements?published=true&limit=3",
-    )
-      .then((response) => {
-        console.log("API response status:", response.status);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-      })
+    fetch("https://api-g.lacs.cc/app/software/id/1/announcements?published=true&limit=1")
+      .then((resp) => (resp.ok ? resp.json() : Promise.reject(new Error(String(resp.status)))))
       .then((data) => {
-        console.log("API response data:", data);
-
-        // 检查两种可能的数据结构
         let announcements = [];
-        if (data.success) {
-          if (data.data && Array.isArray(data.data)) {
-            // 标准结构：data直接是数组
-            announcements = data.data;
-          } else if (
-            data.data &&
-            data.data.announcements &&
-            Array.isArray(data.data.announcements)
-          ) {
-            // 实际结构：data.announcements是数组
-            announcements = data.data.announcements;
-          }
+        if (data?.data && Array.isArray(data.data)) {
+          announcements = data.data;
+        } else if (data?.data?.announcements && Array.isArray(data.data.announcements)) {
+          announcements = data.data.announcements;
         }
-
-        if (announcements.length > 0) {
-          console.log(`Found ${announcements.length} announcements from API`);
-
-          // 显示第一个公告
-          displayAnnouncement(announcements[0]);
-
-          // 显示横幅
-          showBanner();
-        } else {
-          console.log("No announcements available from API");
-          hideBanner();
-          showDebugMessage("API返回空数据");
-        }
+        if (announcements.length === 0) return;
+        displayAnnouncement(announcements[0]);
       })
-      .catch((error) => {
-        console.error("Failed to load announcements from API:", error);
-        hideBanner();
-        showDebugMessage("API调用失败");
+      .catch(() => {
+        // 拉取失败静默处理，不影响页面
       });
 
-    // 添加鼠标悬停事件监听器
-    if (banner) {
-      banner.addEventListener("mouseenter", pauseCountdown);
-      banner.addEventListener("mouseleave", resumeCountdown);
-    }
-
-    function showBanner() {
-      banner.style.display = "block";
-      setTimeout(() => {
-        // 计算并设置横幅高度，用于推挤 Header
-        const height = banner.offsetHeight;
-        document.documentElement.style.setProperty(
-          "--banner-height",
-          height + "px",
-        );
-
-        banner.classList.remove("-translate-y-full");
-        banner.classList.add("translate-y-0");
-        document.documentElement.classList.add("announcement-active");
-        startCountdown();
-      }, 100);
-    }
-
-    function hideBanner() {
-      banner.style.display = "none";
-      document.documentElement.classList.remove("announcement-active");
-    }
-
-    function showDebugMessage(message) {
-      if (debugElement) {
-        debugElement.textContent = message;
-        debugElement.classList.remove("hidden");
-        // 5秒后隐藏调试信息
-        setTimeout(() => {
-          debugElement.classList.add("hidden");
-        }, 5000);
-      }
-    }
-
-    // 开始倒计时
-    function startCountdown() {
-      if (isManuallyHidden) return;
-
-      currentCountdown = AUTO_HIDE_DELAY;
-      updateCountdownDisplay();
-
-      // 显示倒计时
-      if (countdownDisplay) {
-        countdownDisplay.style.display = "flex";
-      }
-
-      countdownTimer = setInterval(() => {
-        if (isPaused || isManuallyHidden) return;
-
-        currentCountdown--;
-        updateCountdownDisplay();
-
-        if (currentCountdown <= 0) {
-          clearInterval(countdownTimer);
-          autoHideBanner();
-        }
-      }, 1000);
-    }
-
-    // 更新倒计时显示
-    function updateCountdownDisplay() {
-      if (countdownNumber) {
-        countdownNumber.textContent = currentCountdown;
-
-        // 添加数字变化动画
-        countdownNumber.style.transform = "scale(1.2)";
-        setTimeout(() => {
-          countdownNumber.style.transform = "scale(1)";
-        }, 150);
-
-        // 最后3秒时添加警告样式
-        if (currentCountdown <= 3) {
-          countdownDisplay.classList.add("animate-pulse");
-          countdownDisplay.style.backgroundColor = "rgba(239, 68, 68, 0.4)";
-          countdownDisplay.style.borderColor = "rgba(239, 68, 68, 0.6)";
-          countdownDisplay.style.border = "1px solid";
-        } else {
-          countdownDisplay.classList.remove("animate-pulse");
-          countdownDisplay.style.backgroundColor = "rgba(0, 0, 0, 0.3)";
-          countdownDisplay.style.border = "none";
-        }
-
-        // 最后1秒时添加强烈警告
-        if (currentCountdown === 1) {
-          countdownDisplay.style.backgroundColor = "rgba(239, 68, 68, 0.6)";
-          countdownDisplay.classList.add("animate-bounce");
-        }
-      }
-    }
-
-    // 自动隐藏横幅
-    function autoHideBanner() {
-      if (isManuallyHidden) return;
-
-      banner.classList.add("-translate-y-full");
-      banner.classList.remove("translate-y-0");
-
-      setTimeout(() => {
-        banner.style.display = "none";
-        document.documentElement.classList.remove("announcement-active");
-        if (countdownDisplay) {
-          countdownDisplay.style.display = "none";
-        }
-      }, 500);
-    }
-
-    // 暂停倒计时
-    function pauseCountdown() {
-      isPaused = true;
-      if (countdownDisplay) {
-        countdownDisplay.style.opacity = "0.3";
-      }
-    }
-
-    // 恢复倒计时
-    function resumeCountdown() {
-      isPaused = false;
-      if (countdownDisplay) {
-        countdownDisplay.style.opacity = "0.6";
-      }
-    }
-
-    // 停止倒计时
-    function stopCountdown() {
-      if (countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
-      if (countdownDisplay) {
-        countdownDisplay.style.display = "none";
-      }
-    }
-
-    // 将函数暴露到全局作用域
-    window.stopCountdown = stopCountdown;
-    window.isManuallyHidden = isManuallyHidden;
-
     function displayAnnouncement(announcement) {
-      const typeIcon = getTypeIcon(announcement.type || "general");
-      const typeLabel = getTypeLabel(announcement.type || "general");
-      const formattedDate = formatDate(announcement.publishedAt);
-      const announcementContent =
-        announcement.content || announcement.title || "暂无内容";
+      const titleEl = document.getElementById("announcement-title");
+      const contentEl = document.getElementById("announcement-content");
+      const typeEl = document.getElementById("announcement-type");
+      const dateEl = document.getElementById("announcement-date");
+      const iconEl = document.getElementById("announcement-icon");
 
-      // 检查内容是否需要截断
-      const maxLength = 100;
-      const needsTruncation = announcementContent.length > maxLength;
-      const shortContent = needsTruncation
-        ? announcementContent.substring(0, maxLength) + "..."
-        : announcementContent;
+      if (titleEl) {
+        titleEl.textContent = announcement.title || "公告";
+      }
+      if (contentEl) {
+        contentEl.textContent = (announcement.content || "").trim();
+      }
+      if (typeEl) {
+        typeEl.textContent = getTypeLabel(announcement.type || "general");
+      }
+      if (dateEl) {
+        dateEl.textContent = formatDate(announcement.publishedAt);
+      }
+      if (iconEl) {
+        iconEl.textContent = getTypeIcon(announcement.type || "general");
+      }
 
-      content.innerHTML = `
-        <div class="flex items-start justify-between py-4">
-          <div class="flex items-start space-x-4 flex-1 min-w-0">
-            <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-xl">
-              ${typeIcon}
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-bold text-white text-base leading-6 mb-2">
-                ${escapeHtml(announcement.title || "公告标题")}
-              </div>
-              <div class="text-blue-50 text-sm leading-relaxed mb-3 opacity-90">
-                <div id="announcement-short-content">
-                  ${escapeHtml(shortContent)}
-                </div>
-                ${
-                  needsTruncation
-                    ? `
-                  <div id="announcement-full-content" class="hidden">
-                    ${escapeHtml(announcementContent)}
-                  </div>
-                  <button
-                    id="toggle-content-btn"
-                    class="text-blue-200 hover:text-white text-xs font-medium mt-1 underline transition-colors"
-                    onclick="toggleAnnouncementContent()"
-                  >
-                    展开全文
-                  </button>
-                `
-                    : ""
-                }
-              </div>
-              <div class="flex items-center space-x-3 flex-wrap">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white bg-opacity-25 text-white">
-                  ${typeLabel}
-                </span>
-                <span class="text-xs text-blue-100 font-medium">
-                  📅 ${formattedDate}
-                </span>
-                ${
-                  announcement.version
-                    ? `
-                  <span class="text-xs text-blue-100 font-medium">
-                    🏷️ v${escapeHtml(announcement.version)}
-                  </span>
-                `
-                    : ""
-                }
-                ${
-                  announcement.metadata && announcement.metadata.urgent
-                    ? `
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 bg-opacity-80 text-white animate-pulse">
-                    🚨 紧急
-                  </span>
-                `
-                    : ""
-                }
-              </div>
-            </div>
-          </div>
-          <button class="flex-shrink-0 ml-4 p-2 rounded-full hover:bg-white hover:bg-opacity-20 transition-all duration-200 group" onclick="closeBanner(this)" aria-label="关闭公告">
-            <svg class="w-5 h-5 text-white group-hover:text-blue-100 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </button>
-        </div>
-      `;
+      banner.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        banner.animate(
+          [
+            { opacity: 0, transform: "translateY(-6px) scale(0.98)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+          ],
+          { duration: 220, easing: "ease-out" }
+        );
+      });
+    }
+
+    const closeBtn = document.getElementById("announcement-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        try {
+          localStorage.setItem(DISMISS_KEY, new Date().toDateString());
+        } catch {
+          /* ignore */
+        }
+        const anim = banner.animate(
+          [
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+            { opacity: 0, transform: "translateY(-6px) scale(0.98)" },
+          ],
+          { duration: 160, easing: "ease-in" }
+        );
+        anim.onfinish = () => banner.classList.add("hidden");
+      });
     }
 
     function getTypeIcon(type) {
-      switch (type) {
-        case "update":
-          return "🔄";
-        case "feature":
-          return "✨";
-        case "security":
-          return "🔒";
-        case "maintenance":
-          return "🔧";
-        case "bugfix":
-          return "🐛";
-        case "general":
-          return "📢";
-        case "promotion":
-          return "🎉";
-        case "deprecation":
-          return "⚠️";
-        default:
-          return "📢";
-      }
+      const icons = {
+        update: "🔄",
+        feature: "✨",
+        security: "🔒",
+        maintenance: "🔧",
+        bugfix: "🐛",
+        general: "📢",
+        promotion: "🎉",
+        deprecation: "⚠️",
+      };
+      return icons[type] || "📢";
     }
 
     function getTypeLabel(type) {
-      switch (type) {
-        case "update":
-          return "更新";
-        case "feature":
-          return "新功能";
-        case "security":
-          return "安全";
-        case "maintenance":
-          return "维护";
-        case "bugfix":
-          return "修复";
-        case "general":
-          return "通知";
-        case "promotion":
-          return "推广";
-        case "deprecation":
-          return "弃用";
-        default:
-          return "通知";
-      }
+      const labels = {
+        update: "更新",
+        feature: "新功能",
+        security: "安全",
+        maintenance: "维护",
+        bugfix: "修复",
+        general: "通知",
+        promotion: "推广",
+        deprecation: "弃用",
+      };
+      return labels[type] || "通知";
     }
 
     function formatDate(dateString) {
       try {
         const date = new Date(dateString);
         const now = new Date();
-        const diffTime = now.getTime() - date.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
+        const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
         if (diffDays === 0) return "今天";
         if (diffDays === 1) return "昨天";
-        if (diffDays < 7) return `${diffDays}天前`;
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前`;
-
-        return date.toLocaleDateString("zh-CN", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        });
-      } catch (error) {
-        return "未知时间";
+        if (diffDays < 7) return diffDays + "天前";
+        return date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" });
+      } catch {
+        return "";
       }
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
     }
   });
-
-  // 全局关闭横幅函数
-  window.closeBanner = function (button) {
-    const banner = button.closest(".announcement-banner");
-    if (banner) {
-      // 标记为手动隐藏
-      window.isManuallyHidden = true;
-
-      // 停止倒计时
-      if (window.stopCountdown) {
-        window.stopCountdown();
-      }
-
-      banner.classList.add("-translate-y-full");
-      banner.classList.remove("translate-y-0");
-
-      // 延迟隐藏，等待动画完成
-      setTimeout(() => {
-        banner.style.display = "none";
-        document.documentElement.classList.remove("announcement-active");
-        const countdownDisplay = document.getElementById("countdown-display");
-        if (countdownDisplay) {
-          countdownDisplay.style.display = "none";
-        }
-      }, 500);
-    }
-  };
-
-  // 全局展开/收起公告内容函数
-  window.toggleAnnouncementContent = function () {
-    const shortContent = document.getElementById("announcement-short-content");
-    const fullContent = document.getElementById("announcement-full-content");
-    const toggleBtn = document.getElementById("toggle-content-btn");
-
-    if (shortContent && fullContent && toggleBtn) {
-      const isExpanded = !fullContent.classList.contains("hidden");
-
-      if (isExpanded) {
-        // 收起
-        shortContent.classList.remove("hidden");
-        fullContent.classList.add("hidden");
-        toggleBtn.textContent = "展开全文";
-      } else {
-        // 展开
-        shortContent.classList.add("hidden");
-        fullContent.classList.remove("hidden");
-        toggleBtn.textContent = "收起";
-      }
-    }
-  };
 </script>
