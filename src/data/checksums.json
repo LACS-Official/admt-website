@@ -1,35 +1,35 @@
 {
-  "version": "1.5.8",
-  "tag": "v1.5.8",
-  "generatedAt": "2026-12-10T08:58:45.007Z",
+  "version": "1.5.9",
+  "tag": "v1.5.9",
+  "generatedAt": "2026-12-13T05:44:38.895Z",
   "files": {
-    "ADMT-1.5.8-1.x86_64.rpm": {
-      "md5": "8ea0412acc3b1fae9bd3e43c85fe1809",
-      "size": 34768780
+    "ADMT-1.5.9-1.x86_64.rpm": {
+      "md5": "526e48539a842899f530561039dd263f",
+      "size": 35099065
     },
-    "ADMT_1.5.8_aarch64.dmg": {
-      "md5": "cba0fc5dfcc1295f88ac485a992b4f39",
-      "size": 37830999
+    "ADMT_1.5.9_aarch64.dmg": {
+      "md5": "56df9c3517951e2074c7311bbf1abea0",
+      "size": 37994989
     },
-    "ADMT_1.5.8_amd64.AppImage": {
-      "md5": "05480dd5cb775e8af9f2895f85b865d0",
-      "size": 114854392
+    "ADMT_1.5.9_amd64.AppImage": {
+      "md5": "f28a55ff5d815d4194e885530d4ac15f",
+      "size": 115153400
     },
-    "ADMT_1.5.8_amd64.deb": {
-      "md5": "e0c7949303d8a1855f0afeb766ad3652",
-      "size": 34763424
+    "ADMT_1.5.9_amd64.deb": {
+      "md5": "326848fed7ef38e5bb7e46e6936617ae",
+      "size": 35092874
     },
-    "ADMT_1.5.8_x64-setup.exe": {
-      "md5": "9c3042bd63b021345c8e1c701027c189",
-      "size": 22857030
+    "ADMT_1.5.9_x64-setup.exe": {
+      "md5": "8b5cc7c132b7a0a65b7c7ea2ce94c843",
+      "size": 23173843
     },
-    "ADMT_1.5.8_x64.dmg": {
-      "md5": "6ad51701042449f365fd61fffdc5efba",
-      "size": 38883054
+    "ADMT_1.5.9_x64.dmg": {
+      "md5": "cb3dcb97762ead4470ea0895abb1d12d",
+      "size": 39087398
     },
-    "ADMT_1.5.8_x64_zh-CN.msi": {
-      "md5": "cca4b9c086b08459e0f311bec48aa1b5",
-      "size": 27287552
+    "ADMT_1.5.9_x64_zh-CN.msi": {
+      "md5": "bf2a0e22d6abac8210968842982376b2",
+      "size": 27639808
     }
   }
 }
