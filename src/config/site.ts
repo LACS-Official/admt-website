@@ -2,9 +2,10 @@ export const SITE_CONFIG = {
   // 基础信息
   name: "玩机管家-ADMT",
   englishName: "Android Device Management Tool",
-  description: "专为开发者和 IT 专业人士打造的强大 Android 设备管理工具",
-  tagline: "首款接入 AI 的刷机玩机工具",
-  subtitle: "打造安卓刷机玩机全流程生态闭环",
+  description:
+    "一站式 Android 玩机与刷机桌面工具：设备概览与实时监控、ADB 工具箱、Fastboot 刷机与救砖向导、Root 修补、多品牌 ROM 中心、设备互联与 AI 助手。",
+  tagline: "一站式 Android 玩机与刷机桌面工具",
+  subtitle: "连接、调试、投屏、刷机、Root、救砖与设备互联，装进一个现代化窗口",
   url: "https://admt.lacs.cc",
   softwareId: 1, // 后端 API 对应的软件 ID
 
@@ -22,6 +23,16 @@ export const SITE_CONFIG = {
     "admt",
     "刷机",
     "安卓刷机",
+    "Fastboot",
+    "scrcpy",
+    "ADB 工具",
+    "设备互联",
+    "ROM 中心",
+    "救砖",
+    "9008",
+    "Root",
+    "Magisk",
+    "KernelSU",
   ],
   author: "领创工作室",
   copyright: `© 2020-${new Date().getFullYear()} 领创工作室. 保留所有权利。`,
@@ -41,10 +52,10 @@ export const SITE_CONFIG = {
 
   // 产品信息
   product: {
-    version: "1.5.7",
-    releaseDate: "2026-11-25",
+    version: "1.6.0",
+    releaseDate: "2026-12-23",
     platforms: ["Windows", "macOS", "Linux"],
-    license: "GPL-3.0 开源协议",
+    license: "Apache-2.0 开源协议",
   },
 
   // 导航菜单
@@ -67,62 +78,78 @@ export const SITE_CONFIG = {
     showcase: {
       title: "看见每一处细节",
       description:
-        "深度的系统洞察，直观的数据展示。ADMT 让复杂的 Android 系统管理变得如丝般顺滑。",
-      image:
-        "https://img-g.lacs.cc/file/1770038394235_SnowShot_2026-02-02_18-38-19.webp",
+        "硬件实时状态卡片、五类设备信息与多曲线监控图表同屏呈现，复杂的 Android 设备状态一眼读懂。",
+      image: "/img/screenshots/hardware-monitor.webp",
       features: [
-        "全方位的设备信息展示",
-        "实时的系统日志捕获",
-        "全能的手机信息管理",
+        "电池、温度、存储与内存状态卡片",
+        "CPU 多核 / 内存 / 温度 / 功耗 / 流量 / GPU 实时曲线",
+        "基本信息、硬件、系统、安全与网络五类信息一键复制",
       ],
     },
     featuresPreview: {
       title: "强大功能",
-      subtitle: "一切都为了让设备管理变得简单而高效",
+      subtitle: "从连接、调试到刷机、救砖，覆盖 Android 玩机全流程",
       viewAllText: "探索所有功能",
       items: [
         {
-          title: "欢迎使用",
-          description: "ADMT，让设备管理变得简单而高效。",
-          image:
-            "https://img-g.lacs.cc/file/1770038393216_SnowShot_2026-02-02_16-36-04.webp",
+          title: "设备概览与实时状态",
+          description: "电池、温度、存储与内存状态卡片，五类设备信息一屏掌握。",
+          image: "/img/screenshots/home-overview.webp",
         },
         {
-          title: "全能的设备信息",
-          description: "获取设备的最详尽信息与规格参数。",
-          image:
-            "https://img-g.lacs.cc/file/1770038394235_SnowShot_2026-02-02_18-38-19.webp",
+          title: "低延迟设备投屏",
+          description: "基于 scrcpy 的画质、编码、码率与帧率控制，支持按键映射。",
+          image: "/img/screenshots/screen-mirror.webp",
         },
         {
-          title: "设备投屏",
-          description: "超低延迟，极致高清画面呈现。",
-          image:
-            "https://img-g.lacs.cc/file/1770038393162_SnowShot_2026-02-02_18-41-20.webp",
+          title: "刷机与救砖向导",
+          description: "镜像 / 完整线刷包、解锁工具、9008 / BROM 深度刷机与按症状分诊的救砖向导。",
+          image: "/img/screenshots/rescue-wizard.webp",
         },
         {
-          title: "应用管理",
-          description: "批量管理应用，带来极致工作效率。",
-          image:
-            "https://img-g.lacs.cc/file/1770038395136_SnowShot_2026-02-02_18-51-34.webp",
+          title: "应用与文件管理",
+          description: "批量安装、冻结、卸载、清数据与导出 APK；可视化浏览并传输手机文件。",
+          image: "/img/screenshots/app-manager.webp",
         },
       ],
     },
     cta: {
       title: "准备好开始使用了吗？",
-      description: "强大、简洁、极致的安卓设备跨平台全能玩机管家",
+      description: "Windows / macOS / Linux 三平台通用，免费开源、无需注册，设备数据全部留在本机",
       downloadText: "免费下载",
       docsText: "查看文档",
     },
     gallery: {
       title: "界面预览",
       images: [
-        "https://img-g.lacs.cc/file/1770038393216_SnowShot_2026-02-02_16-36-04.webp",
-        "https://img-g.lacs.cc/file/1770038395960_SnowShot_2026-02-02_18-55-51.webp",
-        "https://img-g.lacs.cc/file/1770038396282_SnowShot_2026-02-02_18-56-00.webp",
-        "https://img-g.lacs.cc/file/1770038393568_SnowShot_2026-02-02_18-56-14.webp",
-        "https://img-g.lacs.cc/file/1770038400618_SnowShot_2026-02-02_18-56-42.webp",
-        "https://img-g.lacs.cc/file/1770038392565_SnowShot_2026-02-02_18-56-54.webp",
-        "https://img-g.lacs.cc/file/1770038400278_SnowShot_2026-02-02_18-57-02.webp",
+        "/img/screenshots/home-overview.webp",
+        "/img/screenshots/connect-guide.webp",
+        "/img/screenshots/hardware-monitor.webp",
+        "/img/screenshots/reboot-assist.webp",
+        "/img/screenshots/device-control.webp",
+        "/img/screenshots/screen-mirror.webp",
+        "/img/screenshots/app-install.webp",
+        "/img/screenshots/app-manager.webp",
+        "/img/screenshots/file-manager.webp",
+        "/img/screenshots/image-flash.webp",
+        "/img/screenshots/fastboot-rom.webp",
+        "/img/screenshots/unlock-tools.webp",
+        "/img/screenshots/deep-flash.webp",
+        "/img/screenshots/rescue-wizard.webp",
+        "/img/screenshots/wireless-debug.webp",
+        "/img/screenshots/online-store.webp",
+        "/img/screenshots/rom-center.webp",
+        "/img/screenshots/skills-library.webp",
+        "/img/screenshots/mcp-tools.webp",
+        "/img/screenshots/ai-assistant.webp",
+        "/img/screenshots/command-line.webp",
+        "/img/screenshots/logs-manager.webp",
+        "/img/screenshots/settings-general.webp",
+        "/img/screenshots/settings-display.webp",
+        "/img/screenshots/settings-device.webp",
+        "/img/screenshots/settings-ai.webp",
+        "/img/screenshots/settings-data-security.webp",
+        "/img/screenshots/settings-about.webp",
       ],
     },
   },
@@ -135,144 +162,224 @@ export const SITE_CONFIG = {
     },
     featureDetails: [
       {
-        title: "极致连接体验",
+        title: "连接向导与无线调试",
         description:
-          "自研智能连接技术，支持 USB 与 无线 双模式。扫码配对免插线，秒识别，瞬时同步，让连接不再是阻碍。",
-        image:
-          "https://img-g.lacs.cc/file/1770038394235_SnowShot_2026-02-02_18-38-19.webp",
-        badges: ["扫码配对", "全自动发现", "断线重连", "多设备并发"],
-        color: "bg-white dark:bg-black",
-      },
-      {
-        title: "Fastboot镜像可视化",
-        description: "支持查看，导出，让Fastboot镜像管理变得简单高效。",
-        image:
-          "https://img-g.lacs.cc/file/1770043646538_SnowShot_2026-02-02_22-46-23.webp",
-        badges: ["分类查看", "核心作用详解"],
-        color: "bg-gray-50 dark:bg-gray-900/40",
-        reverse: true,
-      },
-      {
-        title: "全能的应用管理",
-        description:
-          "从安装、提权到卸载等功能。权限深度管控，掌控应用每一个细节。",
-        image:
-          "https://img-g.lacs.cc/file/1770038395136_SnowShot_2026-02-02_18-51-34.webp",
-        badges: [
-          "批量卸载",
-          "批量冻结/解冻",
-          "强行停止",
-          "导出apk",
-          "清除数据",
-          "导入/导出列表",
+          "从开启开发者选项、启用 USB 调试到连接授权，三步指引加官方文档与进阶模式入口；无线调试支持扫码配对、IP 连接、手动配对与设备列表，还能一键把 USB 连接转为无线。",
+        images: [
+          "/img/screenshots/connect-guide.webp",
+          "/img/screenshots/wireless-debug.webp",
         ],
+        badges: ["USB 三步指引", "扫码配对", "IP / 手动配对", "USB 转无线"],
         color: "bg-white dark:bg-black",
       },
       {
-        title: "低延时设备投屏",
+        title: "设备概览与实时状态",
         description:
-          "基于scrcpy的屏幕镜像。支持多种设置，在电脑上也能享受高帧率顺滑操作。",
-        image:
-          "https://img-g.lacs.cc/file/1770038393162_SnowShot_2026-02-02_18-41-20.webp",
-        badges: ["高清镜像", "键鼠同步", "剪贴板共享"],
+          "顶部硬件实时状态卡片展示电池电量、设备温度、内部存储与运行内存；下方按基本信息、硬件信息、系统信息、安全信息、网络信息五类页签展开，可一键复制全部设备信息。",
+        image: "/img/screenshots/home-overview.webp",
+        badges: ["硬件状态卡片", "五类信息页签", "序列号 / 主板 ID", "一键复制"],
         color: "bg-gray-50 dark:bg-gray-900/40",
         reverse: true,
       },
       {
-        title: "全能的应用安装功能",
-        description: "支持单个安装、批量安装、遍历文件夹安装包安装",
-        image:
-          "https://img-g.lacs.cc/file/1770038385884_SnowShot_2026-02-02_18-50-53.webp",
-        badges: ["批量安装", "遍历安装"],
-        color: "bg-white dark:bg-black",
-      },
-      {
-        title: "按键模拟",
-        description: "支持各种常用按键模拟",
-        image:
-          "https://img-g.lacs.cc/file/1770038388771_SnowShot_2026-02-02_18-41-06.webp",
-        badges: ["按键模拟"],
-        color: "bg-gray-50 dark:bg-gray-900/40",
-        reverse: true,
-      },
-      {
-        title: "设备系统设置",
-        description: "支持显示控制，动画速度，电源管理，电池模拟",
-        image:
-          "https://img-g.lacs.cc/file/1770038393224_SnowShot_2026-02-02_18-51-57.webp",
-        badges: ["显示控制", "动画速度", "电源管理", "电池模拟"],
-        color: "bg-white dark:bg-black",
-      },
-      {
-        title: "镜像刷入",
-        description: "支持常规镜像刷入，到指定的分区，以及强大的刷入模式",
-        image:
-          "https://img-g.lacs.cc/file/1770038397996_SnowShot_2026-02-02_18-52-41.webp",
-        badges: ["常规刷入", "分区刷入", "刷入模式"],
-        color: "bg-gray-50 dark:bg-gray-900/40",
-        reverse: true,
-      },
-      {
-        title: "线刷功能",
-        description: "支持小米线刷功能",
-        image:
-          "https://img-g.lacs.cc/file/1770038390097_SnowShot_2026-02-02_18-55-41.webp",
-        badges: ["线刷功能"],
-        color: "bg-white dark:bg-black",
-      },
-      {
-        title: "在线资源",
-        description: "支持在线资源下载",
-        image:
-          "https://img-g.lacs.cc/file/1770038395960_SnowShot_2026-02-02_18-55-51.webp",
-        badges: ["在线资源"],
-        color: "bg-gray-50 dark:bg-gray-900/40",
-        reverse: true,
-      },
-      {
-        title: "应用内自动更新",
+        title: "硬件实时监控",
         description:
-          "检查到新版本后，直接在应用内完成下载、安装与重启，无需手动下载安装包。三平台通用。",
-        badges: ["进度显示", "自动安装", "失败回退官网"],
+          "CPU 多核利用率与频率、运行内存、实时温度、电量与功率、网络流量、GPU 状态六类曲线同屏绘制，支持 1 分钟到 1 小时时间窗、显示全部曲线、截图与数据导出。",
+        image: "/img/screenshots/hardware-monitor.webp",
+        badges: ["CPU 多核", "温度 / 功耗", "1min–1h", "曲线显隐"],
         color: "bg-white dark:bg-black",
+      },
+      {
+        title: "重启与辅助工具",
+        description:
+          "一键重启到系统、恢复、引导、快速引导、高通深刷 9008 或关机，并集成重启 ADB 服务、结束 ADB 服务、安装设备驱动、USB 3.0 修复、设备管理器与任务管理器等排障入口。",
+        image: "/img/screenshots/reboot-assist.webp",
+        badges: ["六种重启模式", "重启 ADB 服务", "USB 3.0 修复", "设备管理器"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "系统专区 · 设备控制",
+        description:
+          "基础导航与系统按键（返回、主屏、多任务、电源、锁屏、唤醒、菜单、开发者选项）、媒体与音量控制、Wi-Fi / 移动数据 / 飞行模式 / 自动旋转与亮度快捷开关，另有屏幕显示、动画与电源、电池模拟等系统调控。",
+        image: "/img/screenshots/device-control.webp",
+        badges: ["导航与系统按键", "媒体与音量", "网络与硬件开关", "系统调控"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "低延迟设备投屏",
+        description:
+          "基于 scrcpy 的屏幕镜像，提供画质预设、分辨率限制、H.264 / H.265 编码、比特率与帧率限制；行为控制涵盖触控点、保持常亮、投屏息屏、音频传输、窗口置顶与鼠标控制，并支持按键映射 Beta。",
+        image: "/img/screenshots/screen-mirror.webp",
+        badges: ["画质预设", "编码 / 码率 / 帧率", "行为控制选项", "按键映射 Beta"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "应用安装与管理",
+        description:
+          "支持单个安装、批量安装与本地已下载 APK，可替换已有应用并保留安装历史；应用管理支持按名称 / 包名搜索、按状态筛选，单应用或批量执行卸载、冻结 / 解冻、清除数据、导出 APK 与 AI 审计 Beta。",
+        images: [
+          "/img/screenshots/app-install.webp",
+          "/img/screenshots/app-manager.webp",
+        ],
+        badges: ["单个 / 批量安装", "本地已下载 APK", "冻结 / 卸载 / 清数据", "导出 APK"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "可视化文件管理",
+        description:
+          "快速访问内部存储、根目录与 DCIM、Download、Pictures、Movies、Music、Documents、Android Data 等常用目录，支持面包屑路径、排序、上传文件、批量操作与打开导出目录。",
+        image: "/img/screenshots/file-manager.webp",
+        badges: ["快速访问", "内部存储 / 根目录", "上传与导出", "路径导航"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "刷机专区 · 镜像与线刷包",
+        description:
+          "单镜像刷写支持同时刷入 A/B 分区、仅 A、仅 B 或直接刷入所选分区；完整线刷包支持小米、OPPO、一加、真我，提供线刷清数据、线刷不清数据与线刷清数据并回锁三种方式，并全程提示刷机风险。",
+        images: [
+          "/img/screenshots/image-flash.webp",
+          "/img/screenshots/fastboot-rom.webp",
+        ],
+        badges: ["单镜像刷写", "四种刷入模式", "多品牌线刷包", "风险提示"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "解锁工具与深度刷机",
+        description:
+          "按品牌与芯片平台选择解锁路径（MIUI 老版、HyperOS 社区资格、MTK 强解、高通特定版本等），附解锁步骤与风险提示；深度刷机覆盖高通 9008 EDL 与 MTK BROM，内置环境体检与进入模式指引。",
+        images: [
+          "/img/screenshots/unlock-tools.webp",
+          "/img/screenshots/deep-flash.webp",
+        ],
+        badges: ["多品牌解锁路径", "HyperOS 社区资格", "9008 / BROM", "环境体检"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "救砖向导",
+        description:
+          "先做环境自检（ADB 可用、Fastboot 可用、当前设备状态），再按黑砖无反应、卡第一屏 / Logo、无限重启、进不了系统、9008 / BROM 深刷或其它症状分诊，引导到对应的刷写、解锁与深度刷机工具。",
+        image: "/img/screenshots/rescue-wizard.webp",
+        badges: ["环境自检", "症状分诊", "通用建议", "风险提示"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "在线资源 · 软件商店与 ROM 中心",
+        description:
+          "软件商店按关键字检索常用工具与玩机软件；ROM 中心支持小米 / OPPO / 一加 / 真我固件筛选、识别当前机型自动拉取、服务商线路一键测速与在线按需提取分区镜像。",
+        images: [
+          "/img/screenshots/online-store.webp",
+          "/img/screenshots/rom-center.webp",
+        ],
+        badges: ["软件检索", "多品牌固件", "线路一键测速", "在线提取分区"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "Skills 技能库与 MCP 服务",
+        description:
+          "Skills 技能库把常用玩机流程封装为可注入会话的专家设定与 Prompt 模板；内置 MCP 服务向 Cursor、Claude、Antigravity 等外部 AI 客户端暴露 16 项设备管理、ADB、Fastboot 与文件工具，并可直接调试运行。",
+        images: [
+          "/img/screenshots/skills-library.webp",
+          "/img/screenshots/mcp-tools.webp",
+        ],
+        badges: ["专家技能", "Prompt 模板", "MCP Server", "16 项内置工具"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "AI 智能助手",
+        description:
+          "独立窗口对话，空会话给出推荐诊断方案；支持智能代理与 MCP 协同开关，常规问答不执行任何命令，审核模式逐条确认后执行，右侧展示对话产物与 Token 消耗。",
+        images: [
+          "/img/screenshots/ai-assistant.webp",
+          "/img/screenshots/settings-ai.webp",
+        ],
+        badges: ["推荐方案", "智能代理", "MCP 协同", "Token 统计"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
+      },
+      {
+        title: "命令行工具与软件日志管理",
+        description:
+          "命令行工具内置 ADB / Fastboot / PowerShell / CMD 终端与快捷命令库，支持交互式终端与 AI 解释；软件日志管理支持实时监听、级别与分类筛选、搜索、导出、历史载入与自动保留策略。",
+        images: [
+          "/img/screenshots/command-line.webp",
+          "/img/screenshots/logs-manager.webp",
+        ],
+        badges: ["ADB / Fastboot 终端", "快捷命令库", "实时日志", "筛选导出"],
+        color: "bg-white dark:bg-black",
+      },
+      {
+        title: "软件设置与数据安全",
+        description:
+          "设置页分组导航与搜索定位：基础设置、显示设置（主题 / 圆角 / 密度 / 窗口材质）、设备设置、AI 设置、数据与安全（安全屏障、本地缓存、导入导出、WebDAV 与远端备份）以及关于页面。",
+        images: [
+          "/img/screenshots/settings-general.webp",
+          "/img/screenshots/settings-display.webp",
+          "/img/screenshots/settings-device.webp",
+          "/img/screenshots/settings-data-security.webp",
+          "/img/screenshots/settings-about.webp",
+        ],
+        badges: ["分组导航", "圆角与材质", "AI 模型配置", "WebDAV 备份"],
+        color: "bg-gray-50 dark:bg-gray-900/40",
+        reverse: true,
       },
     ],
     subFeatures: [
       {
-        title: "设备概览可视化",
-        description: "实时监控电池健康、内存占用及 CPU 负载。",
-        image:
-          "https://img-g.lacs.cc/file/1770038394235_SnowShot_2026-02-02_18-38-19.webp",
+        title: "设备互联中心",
+        description:
+          "同一局域网内自动发现、配对与绑定，剪贴板双向同步、文件快传、手机通知流转，以独立悬浮窗常驻，不占用任务栏。",
         span: "md:col-span-2",
       },
       {
-        title: "adb/fastboot命令交互",
-        description: "深度集成终端。",
-        image:
-          "https://img-g.lacs.cc/file/1770038392565_SnowShot_2026-02-02_18-56-54.webp",
+        title: "AI 智能助手",
+        description: "自备模型 API，对话生成并执行 ADB / Fastboot 指令，支持技能注入与执行策略确认。",
         span: "md:col-span-1",
       },
       {
-        title: "调试面板",
-        description: "Logcat 实时过滤与系统参数查看。",
-        image:
-          "https://img-g.lacs.cc/file/1770038393651_SnowShot_2026-02-02_18-51-05.webp",
+        title: "多品牌 ROM 中心",
+        description: "小米 / OPPO / 一加 / 真我固件检索，识别机型自动拉取，服务商线路一键测速，在线按需提取分区镜像。",
         span: "md:col-span-1",
       },
       {
-        title: "全局通知和提示音",
-        description: "界面优雅，声音悦耳",
-        span: "md:col-span-1",
+        title: "应用内自动更新",
+        description: "检查到新版本后应用内完成下载、安装与重启，三平台通用，失败可回退官网下载。",
+        span: "md:col-span-2",
       },
     ],
     moreFeatures: [
-      "https://img-g.lacs.cc/file/1770038393216_SnowShot_2026-02-02_16-36-04.webp",
-      "https://img-g.lacs.cc/file/1770038395960_SnowShot_2026-02-02_18-55-51.webp",
-      "https://img-g.lacs.cc/file/1770038396282_SnowShot_2026-02-02_18-56-00.webp",
-      "https://img-g.lacs.cc/file/1770038393568_SnowShot_2026-02-02_18-56-14.webp",
-      "https://img-g.lacs.cc/file/1770038400618_SnowShot_2026-02-02_18-56-42.webp",
-      "https://img-g.lacs.cc/file/1770038392565_SnowShot_2026-02-02_18-56-54.webp",
-      "https://img-g.lacs.cc/file/1770038400278_SnowShot_2026-02-02_18-57-02.webp",
+      "/img/screenshots/home-overview.webp",
+      "/img/screenshots/connect-guide.webp",
+      "/img/screenshots/hardware-monitor.webp",
+      "/img/screenshots/reboot-assist.webp",
+      "/img/screenshots/device-control.webp",
+      "/img/screenshots/screen-mirror.webp",
+      "/img/screenshots/app-install.webp",
+      "/img/screenshots/app-manager.webp",
+      "/img/screenshots/file-manager.webp",
+      "/img/screenshots/image-flash.webp",
+      "/img/screenshots/fastboot-rom.webp",
+      "/img/screenshots/unlock-tools.webp",
+      "/img/screenshots/deep-flash.webp",
+      "/img/screenshots/rescue-wizard.webp",
+      "/img/screenshots/wireless-debug.webp",
+      "/img/screenshots/online-store.webp",
+      "/img/screenshots/rom-center.webp",
+      "/img/screenshots/skills-library.webp",
+      "/img/screenshots/mcp-tools.webp",
+      "/img/screenshots/ai-assistant.webp",
+      "/img/screenshots/command-line.webp",
+      "/img/screenshots/logs-manager.webp",
+      "/img/screenshots/settings-general.webp",
+      "/img/screenshots/settings-display.webp",
+      "/img/screenshots/settings-device.webp",
+      "/img/screenshots/settings-ai.webp",
+      "/img/screenshots/settings-data-security.webp",
+      "/img/screenshots/settings-about.webp",
     ],
   },
 

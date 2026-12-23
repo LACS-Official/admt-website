@@ -8,7 +8,7 @@ import { softwareVersionApi } from "@/services/versionApi";
 
 // Fetch dynamic data at build/request time
 const dynamicConfig = await softwareVersionApi.generateDynamicDownloadConfig();
-const latestVersion = dynamicConfig?.version || "1.5.7";
+const latestVersion = dynamicConfig?.version || "1.6.0";
 const downloads = dynamicConfig?.allDownloadLinks || {};
 const versions = dynamicConfig?.allVersions || [];
 

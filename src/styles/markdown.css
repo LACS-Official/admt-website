@@ -293,7 +293,7 @@
 
 /* 图片样式 */
 .prose img {
-  @apply rounded-lg shadow-md;
+  @apply rounded-lg shadow-md my-6 w-full max-w-full border border-gray-200 dark:border-gray-800;
 }
 
 /* 分隔线样式 */

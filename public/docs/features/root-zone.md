@@ -1,17 +1,17 @@
 ---
 title: "Root 专区"
-description: "一键 Root（Magisk / KernelSU / SukiSU / APatch）、镜像修补、su 授权管理、模块与进阶设置"
+description: "一键 Root（Magisk / KernelSU / SukiSU / APatch）、镜像修补、模块管理、授权管理与高级设置"
 author: "玩机管家团队"
-date: "2026-12-10"
+date: "2026-12-23"
 category: "功能介绍"
-tags: ["Root", "Magisk", "KernelSU", "APatch", "模块"]
+tags: ["Root", "Magisk", "KernelSU", "APatch", "模块", "LSPosed"]
 icon: "🔓"
 order: 5
 ---
 
 # Root 专区
 
-Root 专区把「取镜像 → 修补 → 刷回 → 验证 → 装模块」这一套动作收进一个界面。前提是 **Bootloader 已解锁**、设备处于 Fastboot 模式，且已拿到与当前系统完全对应版本的 `boot.img` / `init_boot.img`。
+Root 专区把「取镜像 → 修补 → 刷回 → 验证 → 装模块」这一套动作收进一个界面。顶部五个页签：**一键 Root、镜像修补、模块管理、高级设置、授权管理**。前提是 **Bootloader 已解锁**、设备处于 Fastboot 模式，且已拿到与当前系统完全对应版本的 `boot.img` / `init_boot.img`。
 
 > ⚠️ 修补镜像与刷入分区都可能让设备无法开机。动手前先在 [分区管理](/docs/features/flash-zone) 备份原分区，或确认手上有可回刷的官方固件。
 
@@ -46,6 +46,25 @@ Root 专区把「取镜像 → 修补 → 刷回 → 验证 → 装模块」这�
 
 产物路径会显示出来，可以直接拿去刷写或在别处使用。
 
+## 模块管理
+
+列出设备上已安装的 Magisk / KernelSU 模块与 LSPosed 模块应用，可刷新、启用 / 禁用、删除与安装。
+
+- **环境信息**：显示 Root 提权是否可用、LSPosed 框架检测结果
+- **在线核心模块库**：可一键下载并刷入 LSPosed、Zygisk Next 等核心模块
+- **安装本地模块**：支持 Magisk / KernelSU 模块（.zip）与 LSPosed 模块应用（.apk）
+- **筛选**：按全部 / Magisk / KernelSU / LSPosed 切换查看
+- **直链安装**：可粘贴模块直链下载并写入设备
+
+> 💡 模块装多了容易冲突。开不了机时可用安全模式（Magisk 的 `volume up` 组合键）或刷回未打补丁的 boot 恢复，这也是备份原镜像的意义。
+
+## 高级设置
+
+- **系统优化**：性能模式（调调度参数提升响应）、强制深色模式（对不支持深色的应用生效）、丝滑动画（优化系统过渡）
+- **高级操作**：切换 SELinux 运行模式（Enforcing / Permissive）
+
+> 📝 这些开关通过 ADB 直接读写设备设置。命令不可用时会自动禁用，执行失败会回滚；标注「需要 Root 权限」的项在没有 root 时无法开启。SELinux 切到 Permissive 会降低系统安全性，只在排障时临时用。
+
 ## 授权管理
 
 读取设备真实的 Root 状态，确认「到底有没有 root 成功」。
@@ -55,16 +74,3 @@ Root 专区把「取镜像 → 修补 → 刷回 → 验证 → 装模块」这�
 - **测试授权**：执行一次提权并返回 `uid=0` 结果，最直接的验证手段
 - **查看授权日志**：读取最近 su / Magisk 相关日志，排查为什么某个应用拿不到授权
 - 未 Root 时会明确提示先完成 Root
-
-## 模块管理
-
-列出设备上已安装的 Magisk / KernelSU 模块，可刷新列表。用于确认模块是否生效、有没有装重复、升级后模块是否需要重装。
-
-> 💡 模块装多了容易冲突。开不了机时可用安全模式（Magisk 的 `volume up` 组合键）或刷回未打补丁的 boot 恢复，这也是备份原镜像的意义。
-
-## 进阶设置
-
-- **系统优化**：性能模式（调调度参数提升响应）、强制深色模式（对不支持深色的应用生效）、丝滑动画（优化系统过渡）
-- **高级操作**：切换 SELinux 运行模式（Enforcing / Permissive）
-
-> 📝 这些开关通过 ADB 直接读写设备设置。命令不可用时会自动禁用，执行失败会回滚；标注「需要 Root 权限」的项在没有 root 时无法开启。SELinux 切到 Permissive 会降低系统安全性，只在排障时临时用。

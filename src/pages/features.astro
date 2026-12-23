@@ -18,6 +18,11 @@ const featureKeys = [
   { titleKey: "featWireTitle", descKey: "featWireDesc" },
   { titleKey: "featOnlineTitle", descKey: "featOnlineDesc" },
   { titleKey: "featUpdateTitle", descKey: "featUpdateDesc" },
+  { titleKey: "featStoreTitle", descKey: "featStoreDesc" },
+  { titleKey: "featSkillsTitle", descKey: "featSkillsDesc" },
+  { titleKey: "featAiTitle", descKey: "featAiDesc" },
+  { titleKey: "featConsoleTitle", descKey: "featConsoleDesc" },
+  { titleKey: "featSettingsTitle", descKey: "featSettingsDesc" },
 ];
 
 const subFeatureKeys = [
@@ -58,30 +63,45 @@ const subFeatureKeys = [
   {
     featureDetails.map((feature: any, idx: number) => {
       const keys = featureKeys[idx] || {};
+      const images = feature.images || (feature.image ? [feature.image] : []);
       return (
         <section class={`py-20 sm:py-28 ${feature.color}`}>
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div
-              class={`flex flex-col ${feature.image ? (feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row") : "items-center text-center"} items-center gap-12 lg:gap-20`}
+              class={`flex flex-col ${images.length > 0 ? (feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row") : "items-center text-center"} items-center gap-12 lg:gap-20`}
             >
-              {feature.image && (
+              {images.length > 0 && (
                 <div class="w-full lg:w-1/2">
-                  <div class="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-                    <img
-                      src={feature.image}
-                      alt={feature.title}
-                      loading="lazy"
-                      decoding="async"
-                      class="w-full object-cover"
-                    />
+                  <div
+                    class={`grid gap-4 ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                  >
+                    {images.map((img: string, imgIdx: number) => (
+                      <div
+                        class={`relative group rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 ${
+                          images.length > 1 &&
+                          imgIdx === images.length - 1 &&
+                          images.length % 2 === 1
+                            ? "col-span-2"
+                            : ""
+                        }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`${feature.title} ${imgIdx + 1}`}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-auto object-cover"
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
               <div
-                class={`w-full ${feature.image ? "lg:w-1/2" : "max-w-3xl"} flex flex-col justify-center`}
+                class={`w-full ${images.length > 0 ? "lg:w-1/2" : "max-w-3xl"} flex flex-col justify-center`}
               >
                 <div
-                  class={`flex flex-wrap gap-2 mb-6 ${!feature.image && "justify-center"}`}
+                  class={`flex flex-wrap gap-2 mb-6 ${images.length === 0 && "justify-center"}`}
                 >
                   {feature.badges &&
                     feature.badges.map((badge: string) => (
