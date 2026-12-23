@@ -31,6 +31,13 @@ const subFeatureKeys = [
   { titleKey: "featSub3Title", descKey: "featSub3Desc" },
   { titleKey: "featSub4Title", descKey: "featSub4Desc" },
 ];
+
+const subIcons: Record<string, string> = {
+  link: "M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71",
+  sparkles: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 3v4m-2-2h4",
+  download: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3",
+  refresh: "M20 11a8 8 0 10-2.3 5.7M20 4v7h-7",
+};
 ---
 
 <MainLayout
@@ -43,6 +50,7 @@ const subFeatureKeys = [
   >
     <div
       class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 pt-10"
+      data-reveal
     >
       <h1
         class="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 tracking-tight"
@@ -66,7 +74,7 @@ const subFeatureKeys = [
       const images = feature.images || (feature.image ? [feature.image] : []);
       return (
         <section class={`py-20 sm:py-28 ${feature.color}`}>
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
             <div
               class={`flex flex-col ${images.length > 0 ? (feature.reverse ? "lg:flex-row-reverse" : "lg:flex-row") : "items-center text-center"} items-center gap-12 lg:gap-20`}
             >
@@ -77,7 +85,7 @@ const subFeatureKeys = [
                   >
                     {images.map((img: string, imgIdx: number) => (
                       <div
-                        class={`relative group rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 ${
+                        class={`admt-hover-lift relative group rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 shadow-sm ${
                           images.length > 1 &&
                           imgIdx === images.length - 1 &&
                           images.length % 2 === 1
@@ -150,15 +158,29 @@ const subFeatureKeys = [
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-stagger="90">
         {
           subFeatures.map((item: any, idx: number) => {
             const keys = subFeatureKeys[idx] || {};
             return (
               <div
-                class={`relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-8 flex flex-col justify-between ${item.span || ""}`}
+                class={`admt-hover-lift relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-8 flex flex-col justify-between ${item.span || ""}`}
+                data-reveal
               >
-                <div class="z-10 relative mb-6">
+                <div
+                  class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-gray-100/70 dark:bg-gray-800/40 blur-3xl"
+                ></div>
+                <div class="z-10 relative">
+                  <div class="w-11 h-11 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center mb-5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d={subIcons[item.icon]}
+                      />
+                    </svg>
+                  </div>
                   <h3
                     class="text-xl font-bold text-gray-900 dark:text-white mb-2"
                     data-i18n-key={keys.titleKey}
@@ -175,7 +197,7 @@ const subFeatureKeys = [
                   )}
                 </div>
                 {item.image && (
-                  <div class="relative h-48 sm:h-64 rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
+                  <div class="relative mt-6 h-48 sm:h-64 rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
                     <img
                       src={item.image}
                       alt={item.title}
@@ -207,11 +229,11 @@ const subFeatureKeys = [
         </h2>
       </div>
 
-      <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+      <div class="columns-1 sm:columns-2 lg:columns-3 gap-6">
         {
           moreFeatures.map((img: string, idx: number) => (
-            <div class="break-inside-avoid">
-              <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+            <div class="break-inside-avoid mb-6" data-reveal>
+              <div class="admt-hover-lift rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
                 <img
                   src={img}
                   alt={`Feature Gallery ${idx + 1}`}

@@ -5,6 +5,20 @@ import ImageLightbox from "@/components/ImageLightbox.astro";
 import StatsCounter from "@/components/StatsCounter";
 import GroupModal from "@/components/GroupModal.astro";
 import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
+
+const iconPaths: Record<string, string> = {
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
+  code: "M8 9l-3 3 3 3m8-6l3 3-3 3m-4-8l-2 14",
+  desktop:
+    "M3 4h18v12H3V4zm6 16h6m-3-4v4",
+  layers: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+  windows:
+    "M3 5.5L10.5 4.5v7H3V5.5zm8.5-1.2L21 3v8.5h-9.5V4.3zM3 12.5h7.5v7L3 18.5v-6zm8.5 0H21V21l-9.5-1.3v-7.2z",
+  apple:
+    "M16.5 12.5c0-2 1.6-3 1.7-3.1-.9-1.3-2.3-1.5-2.8-1.5-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.1 1.9-1.3 2.3-.3 5.7.9 7.6.6.9 1.3 1.9 2.2 1.8.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2-.1 0-1.9-.7-1.9-2.9zM14.5 6.3c.5-.6.8-1.4.7-2.3-.7 0-1.6.5-2.1 1.1-.4.5-.8 1.3-.7 2.2.8.1 1.6-.4 2.1-1z",
+  linux:
+    "M12 3a5 5 0 00-5 5c0 1.5.6 2.6 1.2 3.6-.7 1.1-1.5 2.4-1.5 4.4 0 1.7.8 3 2 3.5.6-.5 1.3-.8 2.3-.8s1.7.3 2.3.8c1.2-.5 2-1.8 2-3.5 0-2-.8-3.3-1.5-4.4.6-1 1.2-2.1 1.2-3.6a5 5 0 00-5-5zm-1.5 5a.9.9 0 110-1.8.9.9 0 010 1.8zm3 0a.9.9 0 110-1.8.9.9 0 010 1.8z",
+};
 ---
 
 <MainLayout
@@ -31,7 +45,6 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
 
     <div
       class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 w-full"
-      data-fade-in
     >
       <div data-parallax="0.02" class="mb-6 flex justify-center">
         <a
@@ -125,6 +138,56 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
     </div>
   </section>
 
+  <!-- Why ADMT · 核心优势 -->
+  <section class="py-16 md:py-24 bg-white dark:bg-black border-t border-gray-100 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 md:mb-16" data-reveal>
+        <h2
+          class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight"
+          data-i18n-key="homeWhyTitle"
+        >
+          为什么选择玩机管家
+        </h2>
+        <p
+          class="text-base md:text-lg text-gray-500 dark:text-gray-400 font-light"
+          data-i18n-key="homeWhySubtitle"
+        >
+          把复杂留给工具，把简单留给你
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6" data-reveal-stagger="90">
+        {
+          SITE_CONFIG.home.highlights.map((item: any) => (
+            <div
+              class="admt-hover-lift p-7 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/40"
+              data-reveal
+            >
+              <div class="w-11 h-11 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center mb-5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.8"
+                    d={iconPaths[item.icon]}
+                  />
+                </svg>
+              </div>
+              <h3
+                class="text-lg font-semibold text-gray-900 dark:text-white mb-2"
+                data-i18n-key={item.titleKey}
+              >
+                {item.title}
+              </h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed" data-i18n-key={item.descKey}>
+                {item.desc}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <!-- Gallery Showcase -->
   <section
     class="py-16 md:py-24 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-800"
@@ -133,16 +196,16 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
       <div
         class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-center"
       >
-        <div class="order-2 md:order-1">
+        <div class="order-2 md:order-1" data-reveal>
           <img
             src={SITE_CONFIG.home.showcase.image}
             alt={SITE_CONFIG.home.showcase.title}
             loading="lazy"
             decoding="async"
-            class="rounded-xl border border-gray-200 dark:border-gray-800 w-full"
+            class="rounded-xl border border-gray-200 dark:border-gray-800 w-full shadow-xl shadow-black/5"
           />
         </div>
-        <div class="order-1 md:order-2">
+        <div class="order-1 md:order-2" data-reveal>
           <h2
             class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 tracking-tight"
             data-i18n-key="homeShowcaseTitle"
@@ -223,10 +286,10 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
       </div>
 
       <!-- Feature Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8" data-reveal-stagger="100">
         {
           SITE_CONFIG.home.featuresPreview.items.map((feature, idx) => (
-            <div class="group border border-gray-200 dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900/50 overflow-hidden">
+            <div class="admt-hover-lift group border border-gray-200 dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900/50 overflow-hidden" data-reveal>
               <div class="aspect-[16/10] overflow-hidden border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
                 <img
                   src={feature.image}
@@ -256,11 +319,234 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
     </div>
   </section>
 
+  <!-- Workflow · 三步上手 -->
+  <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 md:mb-16" data-reveal>
+        <h2
+          class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight"
+          data-i18n-key="homeWorkflowTitle"
+        >
+          三步上手
+        </h2>
+        <p class="text-base md:text-lg text-gray-500 dark:text-gray-400 font-light" data-i18n-key="homeWorkflowSubtitle">
+          从连上手机到刷机救砖，跟着做就行
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-stagger="110">
+        {
+          SITE_CONFIG.home.steps.map((item: any) => (
+            <div class="admt-hover-lift rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 overflow-hidden" data-reveal>
+              <div class="relative aspect-[16/10] overflow-hidden border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+                <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-gray-900/90 dark:bg-white/90 text-white dark:text-gray-900 text-xs font-bold tracking-widest">
+                  {item.step}
+                </span>
+              </div>
+              <div class="p-6">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2" data-i18n-key={item.titleKey}>
+                  {item.title}
+                </h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed" data-i18n-key={item.descKey}>
+                  {item.desc}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- What's New · 最新版本亮点 -->
+  <section class="py-16 md:py-24 bg-white dark:bg-black border-t border-gray-100 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <div class="lg:col-span-5" data-reveal>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-800 dark:text-gray-200 mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>v{SITE_CONFIG.home.release.version} · <span data-i18n-key="homeReleaseBadge">全新发布</span></span>
+          </div>
+          <h2
+            class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight"
+            data-i18n-key="homeReleaseTitle"
+          >
+            最新版本亮点
+          </h2>
+          <p class="text-base md:text-lg text-gray-500 dark:text-gray-400 font-light mb-8" data-i18n-key="homeReleaseSubtitle">
+            AI 助手、显示设置、ROM 中心与在线提取全面升级
+          </p>
+          <div class="grid grid-cols-3 gap-3 mb-8">
+            {
+              SITE_CONFIG.home.release.stats.map((s: any) => (
+                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+                  <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">+{s.count}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 mt-1" data-i18n-key={s.key}>{s.label}</div>
+                </div>
+              ))
+            }
+          </div>
+          <a
+            href="/download"
+            class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-black dark:bg-white text-white dark:text-black font-medium text-sm hover:opacity-85 transition-all active:scale-95"
+            data-i18n-key="homeReleaseViewAll"
+          >
+            查看完整更新日志
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+        <div class="lg:col-span-7" data-reveal>
+          <ul class="space-y-3" data-reveal-stagger="70">
+            {
+              SITE_CONFIG.home.release.highlights.map((h: any) => (
+                <li class="flex items-start gap-3 p-4 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/40 text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed" data-reveal>
+                  <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                  </span>
+                  <span data-i18n-key={h.key}>{h.text}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Gallery · 界面画廊 -->
+  <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10" data-reveal>
+        <h2
+          class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight"
+          data-i18n-key="homeGalleryTitle"
+        >
+          界面一览
+        </h2>
+        <p class="text-base md:text-lg text-gray-500 dark:text-gray-400 font-light" data-i18n-key="homeGallerySubtitle">
+          28 张实机界面，按专区快速浏览
+        </p>
+      </div>
+
+      <!-- 分类标签 -->
+      <div class="flex flex-wrap justify-center gap-2 mb-10" data-reveal>
+        {
+          SITE_CONFIG.home.galleryTabs.map((tab: any, idx: number) => (
+            <button
+              type="button"
+              class={`gallery-tab px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${
+                idx === 0
+                  ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white"
+                  : "bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500"
+              }`}
+              data-gallery-tab={tab.id}
+              data-i18n-key={tab.labelKey}
+            >
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- 图片网格（所有分类的图片均渲染，仅通过 CSS 控制显隐，保证灯箱可绑定） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {
+          SITE_CONFIG.home.galleryTabs.flatMap((tab: any) =>
+            tab.images.map((img: string, i: number) => ({
+              img,
+              tab: tab.id,
+              show: tab.id === "all",
+              key: `${tab.id}-${i}`,
+            })),
+          ).map((entry: any) => (
+            <div
+              class={`gallery-item ${entry.show ? "" : "hidden"} rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900`}
+              data-gallery-group={entry.tab}
+            >
+              <img
+                src={entry.img}
+                alt={entry.img.split("/").pop().replace(".webp", "")}
+                loading="lazy"
+                decoding="async"
+                class="w-full h-auto cursor-zoom-in transition-transform duration-500 hover:scale-[1.03]"
+              />
+            </div>
+          ))
+        }
+      </div>
+      <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-8" data-i18n-key="homeGalleryHint">
+        点击任意截图查看大图
+      </p>
+    </div>
+  </section>
+
   <section
-    class="py-12 md:py-20 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-800"
+    class="py-12 md:py-20 bg-white dark:bg-black border-t border-gray-100 dark:border-gray-800"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <StatsCounter client:visible />
+    </div>
+  </section>
+
+  <!-- Platforms · 三平台支持 -->
+  <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 md:mb-16" data-reveal>
+        <h2
+          class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight"
+          data-i18n-key="homePlatformsTitle"
+        >
+          全平台覆盖
+        </h2>
+        <p class="text-base md:text-lg text-gray-500 dark:text-gray-400 font-light" data-i18n-key="homePlatformsSubtitle">
+          无论你用哪台电脑，都能流畅运行
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-stagger="90">
+        {
+          SITE_CONFIG.home.platforms.map((p: any) => (
+            <div class="admt-hover-lift p-8 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 flex flex-col" data-reveal>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-900 dark:text-white">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d={iconPaths[p.icon]} />
+                  </svg>
+                </div>
+                <span class="text-xs text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 px-2.5 py-1 rounded-lg">
+                  {p.req}
+                </span>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{p.name}</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow" data-i18n-key={p.descKey}>
+                {p.desc}
+              </p>
+              <a
+                href="/download"
+                class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white hover:gap-2.5 transition-all"
+                data-i18n-key="homePlatformDownload"
+              >
+                前往下载
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </section>
 
@@ -314,3 +600,29 @@ import AppleScrollEffects from "@/components/AppleScrollEffects.astro";
   <ImageLightbox />
   <GroupModal />
 </MainLayout>
+
+<script>
+  function initGalleryTabs() {
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-gallery-tab]');
+    const items = document.querySelectorAll<HTMLElement>('[data-gallery-group]');
+    if (!tabs.length || !items.length) return;
+
+    const activeCls =
+      'gallery-tab px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white';
+    const idleCls =
+      'gallery-tab px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500';
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-gallery-tab');
+        tabs.forEach((t) => (t.className = t === tab ? activeCls : idleCls));
+        items.forEach((item) => {
+          const show = target === 'all' || item.getAttribute('data-gallery-group') === target;
+          item.classList.toggle('hidden', !show);
+        });
+      });
+    });
+  }
+  initGalleryTabs();
+  document.addEventListener('astro:page-load', initGalleryTabs);
+</script>

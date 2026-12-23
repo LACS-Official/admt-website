@@ -71,6 +71,60 @@ export const translations = {
     homeCtaGithub: "GitHub 仓库",
     homeCtaDocs: "查看文档",
 
+    // 首页 · 核心优势
+    homeWhyTitle: "为什么选择玩机管家",
+    homeWhySubtitle: "把复杂留给工具，把简单留给你",
+    homeWhy1Title: "本地优先，隐私无忧",
+    homeWhy1Desc: "设备数据全部留在本机处理，不上传、不收集，无需登录即可使用全部功能。",
+    homeWhy2Title: "免费开源，纯净无广告",
+    homeWhy2Desc: "Apache-2.0 协议全面开源，无广告、无捆绑、无会员墙，代码与更新记录公开可查。",
+    homeWhy3Title: "三平台通用",
+    homeWhy3Desc: "Windows、macOS、Linux 全平台覆盖，Apple 芯片与 Intel 均提供原生安装包。",
+    homeWhy4Title: "一体化玩机全流程",
+    homeWhy4Desc: "连接、调试、投屏、刷机、Root、救砖、设备互联与 AI 助手，一个窗口全部搞定。",
+
+    // 首页 · 三步上手
+    homeWorkflowTitle: "三步上手",
+    homeWorkflowSubtitle: "从连上手机到刷机救砖，跟着做就行",
+    homeWorkflow1Title: "连接设备",
+    homeWorkflow1Desc: "按指引开启 USB 调试并授权，或扫码无线配对，几秒钟识别机型与系统信息。",
+    homeWorkflow2Title: "调试与玩机",
+    homeWorkflow2Desc: "实时查看硬件状态、低延迟投屏、管理应用与文件，一键完成常用系统调控。",
+    homeWorkflow3Title: "刷机与救砖",
+    homeWorkflow3Desc: "选镜像或线刷包、解锁与深度刷机，遇到问题按救砖向导分诊排障。",
+
+    // 首页 · 最新版本亮点
+    homeReleaseTitle: "v1.6.0 更新亮点",
+    homeReleaseSubtitle: "AI 助手、显示设置、ROM 中心与在线提取全面升级",
+    homeReleaseBadge: "全新发布",
+    homeReleaseAdded: "项新增",
+    homeReleaseOptimized: "项优化",
+    homeReleaseFixed: "项修复",
+    homeReleaseH1: "AI 助手新增深度思考、对话搜索、Token 统计，技能库扩充至 17 个可执行场景",
+    homeReleaseH2: "ROM 中心支持识别机型自动拉取与线路一键测速，在线提取镜像大幅提速",
+    homeReleaseH3: "显示设置新增壁纸取色、毛玻璃 / 亚克力材质，设置页改为分组导航与搜索高亮",
+    homeReleaseH4: "AI 助手、命令行、日志与设置改为独立窗口，并支持全局右键菜单",
+    homeReleaseViewAll: "查看完整更新日志",
+
+    // 首页 · 界面画廊
+    homeGalleryTitle: "界面一览",
+    homeGallerySubtitle: "28 张实机界面，按专区快速浏览",
+    homeGalleryHint: "点击任意截图查看大图",
+    homeGalleryTabAll: "全部",
+    homeGalleryTabDevice: "设备与监控",
+    homeGalleryTabSystem: "系统专区",
+    homeGalleryTabFlash: "刷机与救砖",
+    homeGalleryTabOnline: "在线与 AI",
+    homeGalleryTabTools: "工具与设置",
+
+    // 首页 · 平台支持
+    homePlatformsTitle: "全平台覆盖",
+    homePlatformsSubtitle: "无论你用哪台电脑，都能流畅运行",
+    homePlatformWinDesc: "Windows 10 / 11 x64，提供 exe 与 MSI 安装包",
+    homePlatformMacDesc: "macOS 12.0+，Apple 芯片与 Intel 双架构原生支持",
+    homePlatformLinuxDesc: "x86_64，提供 AppImage、deb 与 rpm 包",
+    homePlatformDownload: "前往下载",
+
     // 统计数据
     statUsage: "累计使用",
     statUsageSuffix: " 次",
@@ -270,6 +324,60 @@ export const translations = {
     homeCtaDownload: "Free Download",
     homeCtaGithub: "GitHub Repo",
     homeCtaDocs: "View Docs",
+
+    // Homepage · Highlights
+    homeWhyTitle: "Why ADMT",
+    homeWhySubtitle: "Let the tool handle the complexity, keep the simplicity for you",
+    homeWhy1Title: "Local-First, Privacy Safe",
+    homeWhy1Desc: "All device data is processed on your computer — no uploads, no tracking, no sign-up needed.",
+    homeWhy2Title: "Free & Open Source, Ad-Free",
+    homeWhy2Desc: "Fully open source under Apache-2.0: no ads, no bundling, no paywall, public code and changelog.",
+    homeWhy3Title: "Every Platform",
+    homeWhy3Desc: "Windows, macOS and Linux, with native installers for both Apple silicon and Intel.",
+    homeWhy4Title: "One Complete Workflow",
+    homeWhy4Desc: "Connect, debug, mirror, flash, root, rescue, device companion and AI assistant in one window.",
+
+    // Homepage · Workflow
+    homeWorkflowTitle: "Get Started in Three Steps",
+    homeWorkflowSubtitle: "From connecting your phone to flashing and rescue — just follow along",
+    homeWorkflow1Title: "Connect Your Device",
+    homeWorkflow1Desc: "Enable USB debugging and authorize, or pair wirelessly via QR — detect model and system info in seconds.",
+    homeWorkflow2Title: "Debug & Explore",
+    homeWorkflow2Desc: "Watch live hardware stats, mirror with low latency, manage apps and files, and tweak system settings.",
+    homeWorkflow3Title: "Flash & Rescue",
+    homeWorkflow3Desc: "Pick an image or fastboot ROM, unlock and deep flash, or triage issues with the Rescue Wizard.",
+
+    // Homepage · What's New
+    homeReleaseTitle: "What's New in v1.6.0",
+    homeReleaseSubtitle: "AI assistant, display settings, ROM center and online extraction upgraded",
+    homeReleaseBadge: "Just Released",
+    homeReleaseAdded: " New",
+    homeReleaseOptimized: " Improved",
+    homeReleaseFixed: " Fixed",
+    homeReleaseH1: "AI assistant adds deep thinking, conversation search, token stats and a 17-scenario skills library",
+    homeReleaseH2: "ROM center auto-fetches firmware by detected model with one-click mirror speed test and faster online extraction",
+    homeReleaseH3: "Display settings add wallpaper color picking and glass / acrylic materials; settings now use grouped navigation with search highlight",
+    homeReleaseH4: "AI assistant, command line, logs and settings moved to standalone windows, plus a global context menu",
+    homeReleaseViewAll: "View Full Changelog",
+
+    // Homepage · Gallery
+    homeGalleryTitle: "Interface Gallery",
+    homeGallerySubtitle: "28 real screenshots, browsable by zone",
+    homeGalleryHint: "Click any screenshot to enlarge",
+    homeGalleryTabAll: "All",
+    homeGalleryTabDevice: "Device & Monitor",
+    homeGalleryTabSystem: "System Zone",
+    homeGalleryTabFlash: "Flash & Rescue",
+    homeGalleryTabOnline: "Online & AI",
+    homeGalleryTabTools: "Tools & Settings",
+
+    // Homepage · Platforms
+    homePlatformsTitle: "Every Platform",
+    homePlatformsSubtitle: "Runs smoothly on whichever computer you use",
+    homePlatformWinDesc: "Windows 10 / 11 x64, exe and MSI installers",
+    homePlatformMacDesc: "macOS 12.0+, native Apple silicon and Intel builds",
+    homePlatformLinuxDesc: "x86_64, AppImage, deb and rpm packages",
+    homePlatformDownload: "Go to Download",
 
     // 统计数据
     statUsage: "Total Usage",
