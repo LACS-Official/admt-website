@@ -5,7 +5,7 @@ category: "安装"
 tags: ["Windows", "安装", "设置"]
 icon: "🪟"
 order: 2
-date: "2024-01-15"
+date: "2026-12-10"
 ---
 
 # Windows 安装指南

@@ -16,9 +16,12 @@
     <div class="flex items-start gap-3 p-3.5">
       <div
         id="announcement-icon"
-        class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-base dark:bg-blue-900/40"
+        class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300"
       >
-        📢
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H4v6h2l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5a4.5 4.5 0 010 7" />
+        </svg>
       </div>
       <div class="min-w-0 flex-1">
         <div
@@ -103,7 +106,6 @@
       const contentEl = document.getElementById("announcement-content");
       const typeEl = document.getElementById("announcement-type");
       const dateEl = document.getElementById("announcement-date");
-      const iconEl = document.getElementById("announcement-icon");
 
       if (titleEl) {
         titleEl.textContent = announcement.title || "公告";
@@ -116,9 +118,6 @@
       }
       if (dateEl) {
         dateEl.textContent = formatDate(announcement.publishedAt);
-      }
-      if (iconEl) {
-        iconEl.textContent = getTypeIcon(announcement.type || "general");
       }
 
       banner.classList.remove("hidden");
@@ -150,20 +149,6 @@
         );
         anim.onfinish = () => banner.classList.add("hidden");
       });
-    }
-
-    function getTypeIcon(type) {
-      const icons = {
-        update: "🔄",
-        feature: "✨",
-        security: "🔒",
-        maintenance: "🔧",
-        bugfix: "🐛",
-        general: "📢",
-        promotion: "🎉",
-        deprecation: "⚠️",
-      };
-      return icons[type] || "📢";
     }
 
     function getTypeLabel(type) {

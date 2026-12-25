@@ -231,7 +231,7 @@ const docsIndex = getAllDocuments().map((doc) => ({
 
 <style>
   .document-search {
-    @apply relative w-full max-w-md;
+    @apply relative w-full;
   }
 
   .search-container {
@@ -247,7 +247,7 @@ const docsIndex = getAllDocuments().map((doc) => ({
   }
 
   .search-input {
-    @apply w-full pl-10 pr-20 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200;
+    @apply w-full pl-9 pr-16 py-1.5 text-[13px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md focus:outline-none focus:border-gray-400 dark:focus:border-gray-500 transition-colors duration-150;
   }
 
   .search-clear {
@@ -268,7 +268,7 @@ const docsIndex = getAllDocuments().map((doc) => ({
   }
 
   .search-results {
-    @apply absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto;
+    @apply absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md shadow-sm z-50 max-h-96 overflow-y-auto;
     display: none;
   }
 
@@ -281,11 +281,11 @@ const docsIndex = getAllDocuments().map((doc) => ({
   }
 
   .search-result-item {
-    @apply block p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 no-underline;
+    @apply block p-2.5 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150 no-underline;
   }
 
   .search-result-item.selected {
-    @apply bg-blue-50 dark:bg-blue-900/20;
+    @apply bg-gray-100 dark:bg-gray-800;
   }
 
   .search-result-content {
@@ -301,11 +301,11 @@ const docsIndex = getAllDocuments().map((doc) => ({
   }
 
   .search-result-category {
-    @apply inline-block text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded;
+    @apply inline-block text-[11px] text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded;
   }
 
   .search-highlight {
-    @apply bg-yellow-200 dark:bg-yellow-800 px-0.5 rounded;
+    @apply bg-yellow-100 dark:bg-yellow-900/50 px-0.5 rounded;
   }
 
   .search-no-results {

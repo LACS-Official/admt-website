@@ -160,23 +160,23 @@ const tocHtml = renderTocItems(promoteTitle(items ?? []));
   /* set:html 注入的列表拿不到 Astro 作用域属性，所以这里必须用全局样式，
      所有选择器都以 .table-of-contents 前缀收口，避免污染正文。 */
   .table-of-contents {
-    @apply rounded-xl border border-gray-200 bg-gray-50/80 p-2.5 dark:border-gray-700 dark:bg-gray-800/60;
+    @apply border-l border-gray-200 pl-4 dark:border-gray-800;
   }
 
   .table-of-contents .toc-header {
-    @apply flex items-center gap-2 px-1 pb-1.5;
+    @apply mb-2 flex items-center gap-2;
   }
 
   .table-of-contents .toc-title {
-    @apply m-0 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400;
+    @apply m-0 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500;
   }
 
   .table-of-contents .toc-toggle {
-    @apply ml-auto p-1 text-gray-500 transition-colors duration-150 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200;
+    @apply ml-auto p-1 text-gray-400 transition-colors duration-150 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200;
   }
 
   .table-of-contents .toc-nav {
-    @apply max-h-[70vh] overflow-y-auto pr-0.5;
+    @apply max-h-[70vh] overflow-y-auto;
   }
 
   .table-of-contents .toc-list {
@@ -188,8 +188,8 @@ const tocHtml = renderTocItems(promoteTitle(items ?? []));
   }
 
   .table-of-contents .toc-link {
-    @apply relative block break-words rounded-md py-1.5 pr-2 text-[13px] leading-5 text-gray-600 no-underline transition-colors duration-150;
-    @apply hover:bg-white hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/60 dark:hover:text-gray-100;
+    @apply relative block break-words py-1 pr-2 text-[12.5px] leading-5 text-gray-500 no-underline transition-colors duration-150;
+    @apply hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100;
   }
 
   /* 缩进只加在文字上，嵌套 ul 不再额外占位，窄栏也能一行放下 */
@@ -206,12 +206,12 @@ const tocHtml = renderTocItems(promoteTitle(items ?? []));
   }
 
   .table-of-contents .toc-link.active {
-    @apply bg-blue-50 font-medium text-blue-700 dark:bg-blue-900/25 dark:text-blue-300;
+    @apply font-medium text-blue-600 dark:text-blue-400;
   }
 
   .table-of-contents .toc-link.active::before {
     content: '';
-    @apply absolute bottom-1.5 left-0 top-1.5 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400;
+    @apply absolute bottom-1.5 left-[-17px] top-1.5 w-0.5 rounded-full bg-blue-600 dark:bg-blue-400;
   }
 
   .table-of-contents .toc-nav::-webkit-scrollbar {
@@ -223,14 +223,10 @@ const tocHtml = renderTocItems(promoteTitle(items ?? []));
   }
 
   .table-of-contents .toc-nav::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-gray-300 dark:bg-gray-600;
+    @apply rounded-full bg-gray-300 dark:bg-gray-700;
   }
 
-  .table-of-contents .toc-nav::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400 dark:bg-gray-500;
-  }
-
-  @media (max-width: 1024px) {
+  @media (max-width: 1279px) {
     .table-of-contents .toc-nav {
       @apply hidden;
     }

@@ -4,6 +4,8 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import SimpleAnnouncementBanner from "@/components/SimpleAnnouncementBanner.astro";
 import DocumentSearch from "@/components/DocumentSearch.astro";
+import { generateDocsNavigation } from "@/utils/markdown";
+import "@/styles/markdown.css";
 
 export interface Props {
   title: string;
@@ -11,303 +13,172 @@ export interface Props {
   currentPath?: string;
 }
 
-import { generateDocsNavigation } from "@/utils/markdown";
-
 const { title, description, currentPath } = Astro.props;
 
-import "@/styles/markdown.css";
-
 // 动态生成文档导航结构
-let docsNavigation;
+let docsNavigation: Array<{ title: string; items: Array<{ name: string; href: string }> }>;
 try {
   docsNavigation = generateDocsNavigation();
 } catch (error) {
   console.error("Error generating docs navigation:", error);
-  // 回退到静态导航
   docsNavigation = [
     {
       title: "文档首页",
-      items: [{ name: "文档中心", href: "/docs", icon: "📚" }],
+      items: [{ name: "文档中心", href: "/docs" }],
     },
     {
       title: "开始使用",
       items: [
-        {
-          name: "快速入门",
-          href: "/docs/user-guide/getting-started",
-          icon: "🚀",
-        },
-        { name: "功能总览", href: "/docs/features/overview", icon: "✨" },
-        {
-          name: "首次连接流程",
-          href: "/docs/workflow/first-connection",
-          icon: "🔄",
-        },
+        { name: "快速入门", href: "/docs/user-guide/getting-started" },
+        { name: "功能总览", href: "/docs/features/overview" },
+        { name: "首次连接流程", href: "/docs/workflow/first-connection" },
       ],
     },
     {
       title: "安装指南",
       items: [
-        { name: "系统要求", href: "/docs/installation/requirements", icon: "💻" },
-        { name: "Windows 安装指南", href: "/docs/installation/windows", icon: "🪟" },
-        { name: "macOS 安装指南", href: "/docs/installation/macos", icon: "🍎" },
-        { name: "Linux 安装指南", href: "/docs/installation/linux", icon: "🐧" },
+        { name: "系统要求", href: "/docs/installation/requirements" },
+        { name: "Windows 安装指南", href: "/docs/installation/windows" },
+        { name: "macOS 安装指南", href: "/docs/installation/macos" },
+        { name: "Linux 安装指南", href: "/docs/installation/linux" },
       ],
     },
     {
       title: "设备连接",
       items: [
-        { name: "系统模式（ADB）", href: "/docs/device/linksys", icon: "🔌" },
-        { name: "Fastboot 模式", href: "/docs/device/linkfb", icon: "⚡" },
-        { name: "Recovery 模式", href: "/docs/device/linkrec", icon: "🔄" },
-        { name: "EDL / 9008 模式", href: "/docs/device/linkedl", icon: "🛠️" },
+        { name: "系统模式（ADB）", href: "/docs/device/linksys" },
+        { name: "Fastboot 模式", href: "/docs/device/linkfb" },
+        { name: "Recovery 模式", href: "/docs/device/linkrec" },
+        { name: "EDL / 9008 模式", href: "/docs/device/linkedl" },
       ],
     },
     {
       title: "帮助与排障",
       items: [
-        { name: "常见问题", href: "/docs/troubleshooting/faq", icon: "❓" },
-        { name: "联系支持", href: "/contact", icon: "💬" },
+        { name: "常见问题", href: "/docs/troubleshooting/faq" },
+        { name: "联系支持", href: "/contact" },
       ],
     },
   ];
 }
 
-// 获取当前路径，用于高亮导航
 const currentUrl = Astro.url.pathname;
+const isActive = (href: string) => currentUrl === href || currentUrl.startsWith(`${href}/`);
 ---
 
 <BaseLayout title={title} description={description}>
   <SimpleAnnouncementBanner slot="announcement" />
   <script is:inline src="/js/syntax-highlight.js" slot="head"></script>
 
-  <div class="min-h-screen flex flex-col">
-    <!-- 统一导航栏 -->
-    <Header />
+  <div class="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-950">
+    <Header wide />
 
-    <!-- 文档内容区域 -->
-    <div class="flex-grow bg-gray-50 dark:bg-gray-900">
-      <!-- 面包屑导航 -->
-      <div
-        class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
-      >
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="py-4">
-            <nav
-              class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400"
-            >
-              <a href="/" class="hover:text-gray-700 dark:hover:text-gray-300" data-i18n-key="docsBreadcrumbHome"
-                >首页</a
-              >
-              <span>/</span>
-              <a
-                href="/docs"
-                class="hover:text-gray-700 dark:hover:text-gray-300"
-                data-i18n-key="docsBreadcrumbDocs">文档</a
-              >
-              {
-                currentPath && (
-                  <>
-                    <span>/</span>
-                    <span class="text-gray-900 dark:text-white">
-                      {currentPath}
-                    </span>
-                  </>
-                )
-              }
-            </nav>
-            <h1 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-              {title}
-            </h1>
-            {
-              description && (
-                <p class="mt-2 text-lg text-gray-600 dark:text-gray-300">
-                  {description}
-                </p>
-              )
-            }
-          </div>
-        </div>
-      </div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="flex flex-col lg:flex-row gap-8">
-          <!-- 侧边栏导航 -->
-          <aside class="lg:w-64 flex-shrink-0">
-            <div class="sticky top-20">
-              <!-- 文档搜索 -->
-              <div class="mb-4 hidden lg:block">
-                <DocumentSearch placeholder="搜索文档..." />
-              </div>
-
-              <!-- 移动端菜单按钮 -->
-              <div class="lg:hidden mb-4">
-                <button
-                  type="button"
-                  class="docs-menu-toggle w-full flex items-center justify-between px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700"
-                >
-                  <span>文档导航</span>
-                  <svg
-                    class="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 9l-7 7-7-7"></path>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- 导航菜单 -->
-              <nav
-                class="docs-menu hidden lg:block bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
-              >
-                {
-                  docsNavigation.map((section: any) => (
-                    <div class="mb-6 last:mb-0">
-                      <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 uppercase tracking-wider">
-                        {section.title}
-                      </h3>
-                      <ul class="space-y-2">
-                        {section.items.map((item: any) => (
-                          <li>
-                            <a
-                              href={item.href}
-                              class={`flex items-center space-x-3 px-3 py-2 text-sm rounded-md transition-colors duration-200 ${
-                                currentUrl === item.href ||
-                                currentUrl.startsWith(item.href + "/")
-                                  ? "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 font-medium"
-                                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700"
-                              }`}
-                            >
-                              <span class="text-base">{item.icon}</span>
-                              <span>{item.name}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))
-                }
-              </nav>
-            </div>
-          </aside>
-
-          <!-- 主内容区域 -->
-          <main class="flex-1 min-w-0">
-            <div
-              class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 lg:p-8"
-            >
-              <div class="prose prose-gray dark:prose-invert max-w-none">
-                <slot />
-              </div>
-            </div>
-
-            <!-- 页面导航 -->
-            <div
-              class="mt-8 flex justify-between items-center pt-6 border-t border-gray-200 dark:border-gray-700"
-            >
-              <div class="flex-1">
-                <!-- 上一页链接将通过JavaScript动态生成 -->
-                <div id="prev-page"></div>
-              </div>
-              <div class="flex-1 text-right">
-                <!-- 下一页链接将通过JavaScript动态生成 -->
-                <div id="next-page"></div>
-              </div>
-            </div>
-          </main>
-        </div>
+    <!-- 文档标题栏：通栏铺满 -->
+    <div class="w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <div class="w-full px-4 pb-5 pt-5 sm:px-6 lg:px-8 xl:px-10">
+        <nav class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400" aria-label="面包屑">
+          <a href="/" class="transition-colors hover:text-gray-900 dark:hover:text-white" data-i18n-key="docsBreadcrumbHome">首页</a>
+          <span class="text-gray-300 dark:text-gray-600">/</span>
+          <a href="/docs" class="transition-colors hover:text-gray-900 dark:hover:text-white" data-i18n-key="docsBreadcrumbDocs">文档</a>
+          {
+            currentPath && currentPath !== title && (
+              <>
+                <span class="text-gray-300 dark:text-gray-600">/</span>
+                <span class="text-gray-700 dark:text-gray-300">{currentPath}</span>
+              </>
+            )
+          }
+        </nav>
+        <h1 class="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+          {title}
+        </h1>
+        {
+          description && (
+            <p class="mt-1.5 max-w-4xl text-sm leading-6 text-gray-500 dark:text-gray-400">
+              {description}
+            </p>
+          )
+        }
       </div>
     </div>
 
-    <!-- 统一页脚 -->
+    <!-- 三栏文档布局：通栏铺满，仅保留必要的栏间距 -->
+    <div class="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
+      <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <!-- 左侧导航 -->
+        <aside class="flex-shrink-0 lg:w-56 xl:w-64">
+          <div class="sticky top-24">
+            <div class="mb-4 hidden lg:block">
+              <DocumentSearch placeholder="搜索文档..." />
+            </div>
+
+            <div class="mb-4 lg:hidden">
+              <button
+                type="button"
+                class="docs-menu-toggle flex w-full items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                aria-expanded="false"
+              >
+                <span>文档导航</span>
+                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+            </div>
+
+            <nav
+              class="docs-menu hidden max-h-[calc(100vh-9rem)] overflow-y-auto pb-2 pr-1 lg:block"
+              aria-label="文档导航"
+            >
+              {
+                docsNavigation.map((section: any) => (
+                  <div class="mb-5 last:mb-0">
+                    <div class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                      {section.title}
+                    </div>
+                    <ul>
+                      {section.items.map((item: any) => (
+                        <li>
+                          <a
+                            href={item.href}
+                            class:list={[
+                              "block border-l-2 py-1.5 pl-3 pr-2 text-[13px] leading-5 transition-colors duration-150",
+                              isActive(item.href)
+                                ? "border-blue-600 font-medium text-gray-900 dark:border-blue-500 dark:text-white"
+                                : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:text-gray-100",
+                            ]}
+                            aria-current={isActive(item.href) ? "page" : undefined}
+                          >
+                            {item.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+            </nav>
+          </div>
+        </aside>
+
+        <!-- 主内容区域：占满剩余宽度 -->
+        <main class="min-w-0 flex-1">
+          <slot />
+        </main>
+      </div>
+    </div>
+
     <Footer />
   </div>
 </BaseLayout>
 
-<style>
-  /* 自定义prose样式 */
-  .prose {
-    @apply text-gray-900 dark:text-gray-100;
-  }
-
-  .prose h1 {
-    @apply text-3xl font-bold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-4 mb-6;
-  }
-
-  .prose h2 {
-    @apply text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4;
-  }
-
-  .prose h3 {
-    @apply text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3;
-  }
-
-  .prose p {
-    @apply text-gray-700 dark:text-gray-300 leading-relaxed mb-4;
-  }
-
-  .prose a {
-    @apply text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 no-underline hover:underline;
-  }
-
-  .prose ul,
-  .prose ol {
-    @apply text-gray-700 dark:text-gray-300 mb-4;
-  }
-
-  .prose li {
-    @apply mb-2;
-  }
-
-  .prose code {
-    @apply bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-2 py-1 rounded text-sm;
-  }
-
-  .prose pre {
-    @apply bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 p-4 rounded-lg overflow-x-auto mb-4;
-  }
-
-  .prose blockquote {
-    @apply border-l-4 border-blue-500 pl-4 italic text-gray-600 dark:text-gray-400 mb-4;
-  }
-
-  .prose table {
-    @apply w-full border-collapse border border-gray-300 dark:border-gray-600 mb-4;
-  }
-
-  .prose th,
-  .prose td {
-    @apply border border-gray-300 dark:border-gray-600 px-4 py-2 text-left;
-  }
-
-  .prose th {
-    @apply bg-gray-50 dark:bg-gray-700 font-semibold;
-  }
-</style>
-
 <script>
-  // 移动端菜单切换
   document.addEventListener("DOMContentLoaded", () => {
     const menuToggle = document.querySelector(".docs-menu-toggle");
     const menu = document.querySelector(".docs-menu");
-
     if (menuToggle && menu) {
       menuToggle.addEventListener("click", () => {
-        menu.classList.toggle("hidden");
-
-        // 旋转箭头图标
-        const icon = menuToggle.querySelector("svg");
-        if (icon) {
-          icon.style.transform = menu.classList.contains("hidden")
-            ? "rotate(0deg)"
-            : "rotate(180deg)";
-        }
+        const isHidden = menu.classList.toggle("hidden");
+        menuToggle.setAttribute("aria-expanded", String(!isHidden));
       });
     }
   });

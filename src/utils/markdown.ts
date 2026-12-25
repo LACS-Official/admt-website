@@ -1,4 +1,5 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
+import { execFileSync } from 'child_process';
 import { join, extname, basename, relative } from 'path';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
@@ -34,6 +35,8 @@ export interface ParsedMarkdown {
   filePath: string;
   tableOfContents?: TableOfContentsItem[];
   readingTime?: number;
+  /** 文档真实最后更新时间（优先取 Git 提交日期，其次 frontmatter.date，最后文件修改时间） */
+  updatedAt?: string;
 }
 
 export interface DocumentNode {
@@ -91,21 +94,21 @@ marked.use(
       blockquote(token) {
         const quote = token.text;
 
-        // 检测特殊类型的引用块
-        const alertTypes = {
-          '⚠️': 'warning',
-          '💡': 'tip',
-          '❗': 'danger',
-          '📝': 'note',
-          '✅': 'success',
-          '🔥': 'important'
+        // 检测特殊类型的引用块，渲染成带文字标签的提示块（不使用表情图标）
+        const alertTypes: Record<string, { type: string; label: string }> = {
+          '⚠️': { type: 'warning', label: '注意' },
+          '💡': { type: 'tip', label: '提示' },
+          '❗': { type: 'danger', label: '警告' },
+          '📝': { type: 'note', label: '说明' },
+          '✅': { type: 'success', label: '结论' },
+          '🔥': { type: 'important', label: '重要' }
         };
 
-        for (const [emoji, type] of Object.entries(alertTypes)) {
+        for (const [emoji, info] of Object.entries(alertTypes)) {
           if (quote.includes(emoji)) {
-            return `<div class="alert alert-${type}">
-              <div class="alert-icon">${emoji}</div>
-              <div class="alert-content">${quote.replace(new RegExp(`<p>${emoji}\\s*`, 'g'), '<p>')}</div>
+            return `<div class="alert alert-${info.type}">
+              <div class="alert-label">${info.label}</div>
+              <div class="alert-content">${quote.replace(emoji, '').trim()}</div>
             </div>`;
           }
         }
@@ -115,6 +118,17 @@ marked.use(
     }
   }
 );
+
+/** 文档中的装饰性表情符号（图标/告警标记等），渲染时统一去除，代码块内保留原文 */
+const DECORATIVE_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+
+/** 去除渲染结果中（除代码块外）的装饰性 emoji，避免文档页面显得花哨 */
+export function stripDecorativeEmojis(html: string): string {
+  return html
+    .split(/(<pre[\s\S]*?<\/pre>)/gi)
+    .map((chunk, index) => (index % 2 === 1 ? chunk : chunk.replace(DECORATIVE_EMOJI_RE, '')))
+    .join('');
+}
 
 /**
  * 生成目录结构
@@ -205,6 +219,80 @@ function calculateReadingTime(content: string): number {
  * @param filePath 文件路径
  * @returns 解析后的 frontmatter 和内容
  */
+const DOCS_DIR = join(process.cwd(), 'public/docs');
+const updatedAtCache = new Map<string, string | undefined>();
+let gitAvailable: boolean | null = null;
+
+function formatDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function normalizeDate(value: unknown): string | undefined {
+  if (!value) return undefined;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return formatDate(value);
+  }
+  const matched = String(value).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (!matched) return undefined;
+  return `${matched[1]}-${matched[2].padStart(2, '0')}-${matched[3].padStart(2, '0')}`;
+}
+
+/** 取该文件在 Git 中的最后提交日期（真实修改时间）；无 Git 环境返回 null */
+function getGitLastModified(relativePath: string): string | null {
+  if (gitAvailable === false) return null;
+  try {
+    const out = execFileSync(
+      'git',
+      ['log', '-1', '--format=%cs', '--', `public/docs/${relativePath}`],
+      {
+        cwd: process.cwd(),
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 5000,
+      }
+    ).trim();
+    gitAvailable = true;
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
+  } catch {
+    gitAvailable = false;
+    return null;
+  }
+}
+
+/**
+ * 解析文档真实更新时间：Git 最后提交日期 → frontmatter.date → 文件修改时间。
+ * 不依赖手写 date，避免文档内容变化后时间仍停留在旧值。
+ */
+export function resolveDocumentUpdatedAt(
+  filePath: string,
+  frontmatterDate?: unknown
+): string | undefined {
+  if (updatedAtCache.has(filePath)) {
+    return updatedAtCache.get(filePath);
+  }
+
+  const relativePath = relative(DOCS_DIR, filePath).replace(/\\/g, '/');
+  let updatedAt = getGitLastModified(relativePath) ?? undefined;
+
+  if (!updatedAt) {
+    updatedAt = normalizeDate(frontmatterDate);
+  }
+
+  if (!updatedAt) {
+    try {
+      updatedAt = formatDate(statSync(filePath).mtime);
+    } catch {
+      updatedAt = undefined;
+    }
+  }
+
+  updatedAtCache.set(filePath, updatedAt);
+  return updatedAt;
+}
+
 export function parseMarkdownFile(filePath: string): ParsedMarkdown | null {
   try {
     if (!existsSync(filePath)) {
@@ -214,7 +302,9 @@ export function parseMarkdownFile(filePath: string): ParsedMarkdown | null {
 
     const fileContent = readFileSync(filePath, 'utf-8');
     const slug = generateSlugFromPath(filePath);
-    return parseMarkdownContent(fileContent, slug, filePath);
+    const parsed = parseMarkdownContent(fileContent, slug, filePath);
+    parsed.updatedAt = resolveDocumentUpdatedAt(filePath, parsed.frontmatter.date);
+    return parsed;
   } catch (error) {
     console.error(`Error reading markdown file ${filePath}:`, error);
     return null;
@@ -255,8 +345,8 @@ export function parseMarkdownContent(
     // 计算阅读时间
     const readingTime = calculateReadingTime(markdownContent);
 
-    // 转换为 HTML
-    const htmlContent = marked.parse(markdownContent.trim()) as string;
+    // 转换为 HTML，并去掉正文中的装饰性 emoji
+    const htmlContent = stripDecorativeEmojis(marked.parse(markdownContent.trim()) as string);
 
     return {
       frontmatter: frontmatter as MarkdownFrontmatter,
@@ -279,7 +369,7 @@ export function parseMarkdownContent(
     return {
       frontmatter: { title },
       content: content.trim(),
-      htmlContent: marked.parse(content.trim()) as string,
+      htmlContent: stripDecorativeEmojis(marked.parse(content.trim()) as string),
       excerpt: extractExcerpt(content),
       slug,
       filePath
@@ -311,14 +401,17 @@ function extractExcerpt(content: string, maxLength: number = 150): string {
     .replace(/`(.*?)`/g, '$1') // 移除代码标记
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // 移除链接，保留文本
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '') // 移除图片
+    .replace(/^>\s?/gm, '') // 移除引用标记
     .replace(/\n+/g, ' ') // 将换行符替换为空格
     .trim();
-  
-  if (plainText.length <= maxLength) {
-    return plainText;
+
+  const cleanText = stripDecorativeEmojis(plainText).replace(/\s{2,}/g, ' ').trim();
+
+  if (cleanText.length <= maxLength) {
+    return cleanText;
   }
-  
-  return plainText.substring(0, maxLength).trim() + '...';
+
+  return cleanText.substring(0, maxLength).trim() + '...';
 }
 
 /**

@@ -2,7 +2,6 @@
 import DocsLayout from "@/layouts/DocsLayout.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import { findDocumentBySlug, getRelatedDocuments } from "@/utils/markdown";
-// 移除未使用的导入
 
 export interface Props {
   slug: string;
@@ -10,29 +9,18 @@ export interface Props {
   fallbackDescription?: string;
 }
 
-const {
-  slug,
-  fallbackTitle = "文档",
-  fallbackDescription = "文档内容",
-} = Astro.props;
+const { slug, fallbackTitle = "文档", fallbackDescription = "文档内容" } = Astro.props;
 
-// 读取文档内容
 const document = findDocumentBySlug(slug);
-
-// 如果文档不存在，显示404内容
 if (!document) {
   return Astro.redirect("/404");
 }
 
-// 获取相关文档推荐
 const relatedDocs = getRelatedDocuments(slug, 3);
-
-// 页面元数据
 const title = document.frontmatter.title || fallbackTitle;
 const description = document.frontmatter.description || fallbackDescription;
 const currentPath = document.frontmatter.title || title;
-
-// 移除未使用的变量和函数
+const toc = document.tableOfContents ?? [];
 ---
 
 <DocsLayout title={title} description={description} currentPath={currentPath}>
@@ -41,123 +29,97 @@ const currentPath = document.frontmatter.title || title;
     <div class="reading-progress-bar" id="reading-progress-bar"></div>
   </div>
 
-  <!-- 文档内容容器 -->
-  <div class="flex gap-8">
-    <!-- 主内容区域 -->
-    <div class="flex-1 min-w-0">
-      <!-- 文档元信息 -->
-      <div
-        class="not-prose mb-6 text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 pb-4"
-      >
-        <div class="flex flex-wrap items-center gap-4">
+  <div class="flex items-start gap-6 xl:gap-8">
+    <!-- 文章主体 -->
+    <article class="min-w-0 flex-1">
+      <div class="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <!-- 元信息 -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-gray-100 px-5 py-3.5 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:px-8 lg:px-10">
           {
-            document.frontmatter.date && (
-              <span>📅 更新时间: {document.frontmatter.date}</span>
+            (document.updatedAt || document.frontmatter.date) && (
+              <span>更新于 {document.updatedAt || document.frontmatter.date}</span>
             )
           }
           {
             document.frontmatter.author && (
-              <span>👤 作者: {document.frontmatter.author}</span>
+              <span>{document.frontmatter.author}</span>
             )
           }
           {
             document.readingTime && (
-              <span>⏱️ 阅读时间: 约 {document.readingTime} 分钟</span>
+              <span>约 {document.readingTime} 分钟阅读</span>
             )
           }
           {
             document.frontmatter.category && (
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+              <span class="sm:ml-auto rounded border border-gray-200 px-1.5 py-0.5 text-[11px] leading-4 text-gray-500 dark:border-gray-700 dark:text-gray-400">
                 {document.frontmatter.category}
               </span>
             )
           }
         </div>
 
-        {
-          document.frontmatter.tags && document.frontmatter.tags.length > 0 && (
-            <div class="flex flex-wrap gap-2 mt-3">
-              {document.frontmatter.tags.map((tag: string) => (
-                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )
-        }
+        <!-- 正文 -->
+        <div class="px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
+          {
+            document.frontmatter.tags && document.frontmatter.tags.length > 0 && (
+              <div class="not-prose mb-6 flex flex-wrap gap-1.5">
+                {document.frontmatter.tags.map((tag: string) => (
+                  <span class="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )
+          }
+          <div
+            class="prose prose-gray max-w-none dark:prose-invert"
+            set:html={document.htmlContent}
+          />
+        </div>
       </div>
 
-      <!-- Markdown 内容 -->
-      <div
-        class="prose prose-gray dark:prose-invert max-w-none"
-        set:html={document.htmlContent}
-      />
-
-      <!-- 相关文档推荐 -->
+      <!-- 相关文档 -->
       {
         relatedDocs && relatedDocs.length > 0 && (
-          <div class="not-prose mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              相关文档
-            </h3>
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <section class="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
+            <h2 class="mb-3 text-sm font-semibold text-gray-900 dark:text-white">相关文档</h2>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {relatedDocs.map((doc) => (
                 <a
                   href={`/docs/${doc.slug}`}
-                  class="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-colors duration-200"
+                  class="group flex min-w-0 flex-col gap-1 rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-600"
                 >
-                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                  <span class="truncate text-sm font-medium text-gray-900 group-hover:text-blue-600 dark:text-gray-100 dark:group-hover:text-blue-400">
                     {doc.frontmatter.title}
-                  </h4>
+                  </span>
                   {doc.excerpt && (
-                    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                    <span class="line-clamp-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
                       {doc.excerpt}
-                    </p>
+                    </span>
                   )}
                 </a>
               ))}
             </div>
-          </div>
+          </section>
         )
       }
 
-      <!-- 用户反馈 -->
-      <div
-        class="not-prose mt-8 pt-6 border-t border-gray-200 dark:border-gray-700"
-      >
-        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            这篇文档有帮助吗？
-          </h3>
-          <div class="flex gap-4">
-            <button
-              class="feedback-btn flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-800 transition-colors duration-200"
-              data-feedback="positive"
-            >
-              👍 有帮助
-            </button>
-            <button
-              class="feedback-btn flex items-center gap-2 px-4 py-2 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors duration-200"
-              data-feedback="negative"
-            >
-              👎 需要改进
-            </button>
-          </div>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-4">
-            如果您有任何建议或发现错误，请通过发送邮件给 web@lacs.top
-          </p>
-        </div>
+      <!-- 联系反馈 -->
+      <div class="mt-8 border-t border-gray-200 pt-5 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
+        文档有误或需要补充，可邮件至
+        <a href="mailto:web@lacs.top" class="hover:text-gray-700 dark:hover:text-gray-300">web@lacs.top</a>
       </div>
-    </div>
+    </article>
 
-    <!-- 侧边栏：目录 -->
+    <!-- 右侧：本页目录 -->
     {
-      document.tableOfContents && document.tableOfContents.length > 0 && (
-        <div class="hidden lg:block w-72 flex-shrink-0">
+      toc.length > 0 && (
+        <aside class="hidden w-56 flex-shrink-0 xl:block 2xl:w-64">
           <div class="sticky top-24">
-            <TableOfContents items={document.tableOfContents} />
+            <TableOfContents items={toc} />
           </div>
-        </div>
+        </aside>
       )
     }
   </div>
@@ -178,7 +140,6 @@ const currentPath = document.frontmatter.title || title;
             try {
               await navigator.clipboard.writeText(code);
 
-              // 更新按钮状态
               this.classList.add("copied");
               this.innerHTML = `
               <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -187,7 +148,6 @@ const currentPath = document.frontmatter.title || title;
               已复制
             `;
 
-              // 2秒后恢复原状
               setTimeout(() => {
                 this.classList.remove("copied");
                 this.innerHTML = `
@@ -217,13 +177,12 @@ const currentPath = document.frontmatter.title || title;
         const scrollTop = window.pageYOffset;
         const docHeight =
           document.documentElement.scrollHeight - window.innerHeight;
-        const progress = (scrollTop / docHeight) * 100;
-
+        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
         progressBar.style.width = Math.min(progress, 100) + "%";
       }
 
-      window.addEventListener("scroll", updateProgress);
-      updateProgress(); // 初始化
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
     }
 
     // 平滑滚动到锚点
@@ -231,54 +190,23 @@ const currentPath = document.frontmatter.title || title;
       const tocLinks = document.querySelectorAll(".toc-link");
 
       tocLinks.forEach((link) => {
-        link.addEventListener(
-          "click",
-          function (this: HTMLAnchorElement, e: Event) {
-            e.preventDefault();
+        link.addEventListener("click", function (this: HTMLAnchorElement, e: Event) {
+          e.preventDefault();
 
-            const targetId = decodeURIComponent(this.getAttribute("href")?.substring(1) || "");
-            if (targetId) {
-              const targetElement = document.getElementById(targetId);
-
-              if (targetElement) {
-                targetElement.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }
+          const targetId = decodeURIComponent(this.getAttribute("href")?.substring(1) || "");
+          if (targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
             }
-          },
-        );
-      });
-    }
-
-    // 用户反馈功能
-    function initFeedback() {
-      const feedbackButtons = document.querySelectorAll(".feedback-btn");
-
-      feedbackButtons.forEach((button) => {
-        button.addEventListener("click", function (this: HTMLButtonElement) {
-          const feedback = this.dataset.feedback;
-
-          // 这里可以发送反馈到服务器
-          console.log("用户反馈:", feedback);
-
-          // 显示感谢消息
-          this.innerHTML =
-            feedback === "positive" ? "👍 感谢反馈！" : "👎 感谢反馈！";
-          this.disabled = true;
-
-          // 禁用所有反馈按钮
-          feedbackButtons.forEach((btn) => {
-            (btn as HTMLButtonElement).disabled = true;
-          });
+          }
         });
       });
     }
 
-    // 添加标题锚点链接
+    // 标题锚点链接
     function initHeaderAnchors() {
-      const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
+      const headings = document.querySelectorAll("h2, h3, h4");
 
       headings.forEach((heading) => {
         if (heading.id) {
@@ -287,13 +215,12 @@ const currentPath = document.frontmatter.title || title;
           anchor.className = "header-anchor";
           anchor.innerHTML = "#";
           anchor.setAttribute("aria-label", "链接到此标题");
-
           heading.appendChild(anchor);
         }
       });
     }
 
-    // 搜索高亮功能
+    // 搜索关键词高亮
     function initSearchHighlight() {
       const urlParams = new URLSearchParams(window.location.search);
       const searchTerm = urlParams.get("highlight");
@@ -307,12 +234,7 @@ const currentPath = document.frontmatter.title || title;
     }
 
     function highlightText(element: Element, searchTerm: string) {
-      const walker = document.createTreeWalker(
-        element,
-        NodeFilter.SHOW_TEXT,
-        null,
-      );
-
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
       const textNodes: Text[] = [];
       let node;
       while ((node = walker.nextNode())) {
@@ -321,18 +243,12 @@ const currentPath = document.frontmatter.title || title;
 
       textNodes.forEach((textNode) => {
         const parent = textNode.parentNode as HTMLElement;
-        if (
-          !parent ||
-          parent.tagName === "SCRIPT" ||
-          parent.tagName === "STYLE"
-        )
-          return;
+        if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE") return;
 
         const text = textNode.textContent;
         if (!text) return;
 
         const regex = new RegExp(`(${searchTerm})`, "gi");
-
         if (regex.test(text)) {
           const highlightedHTML = text.replace(
             regex,
@@ -345,21 +261,15 @@ const currentPath = document.frontmatter.title || title;
       });
     }
 
-    // 初始化所有功能
     initCodeCopyButtons();
     initReadingProgress();
     initSmoothScroll();
-    initFeedback();
     initHeaderAnchors();
     initSearchHighlight();
   });
 </script>
 
 <style>
-  /* 导入Markdown样式 */
-  @import "/src/styles/markdown.css";
-
-  /* 限制行数的样式 */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;

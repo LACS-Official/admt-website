@@ -6,7 +6,7 @@ import { SITE_CONFIG } from '@/config/site';
 // 读取文档首页内容
 const docsContent = getDocsIndexContent();
 
-// 定义热门文档的 slug
+// 常用文档的 slug
 const popularDocSlugs = [
   'user-guide/getting-started',
   'features/overview',
@@ -16,177 +16,145 @@ const popularDocSlugs = [
   'troubleshooting/faq'
 ];
 
-// 获取热门文档数据
 const popularDocsData = popularDocSlugs.map(slug => {
   const doc = findDocumentBySlug(slug);
-  if (doc) {
-    return {
-      slug,
-      href: `/docs/${slug}`,
-      icon: doc.frontmatter.icon || '📄',
-      title: doc.frontmatter.title || '文档',
-      description: doc.excerpt || '暂无描述',
-      content: doc
-    };
-  }
-  return null;
-}).filter(doc => doc !== null);
+  if (!doc) return null;
+  return {
+    slug,
+    href: `/docs/${slug}`,
+    title: doc.frontmatter.title || '文档',
+    description: doc.excerpt || ''
+  };
+}).filter((doc): doc is NonNullable<typeof doc> => doc !== null);
 
-// 快速导航卡片配置
+// 文档分类入口
 const quickNavCards = [
   {
     title: '快速入门',
     href: '/docs/user-guide/getting-started',
-    icon: '🚀',
-    description: '5 分钟完成安装、连接第一台设备、看懂界面',
-    gradient: 'bg-blue-50 dark:bg-blue-900/20',
-    border: 'border-blue-200 dark:border-blue-700',
-    iconBg: 'bg-blue-500',
-    hoverColor: 'group-hover:text-blue-600 dark:group-hover:text-blue-400'
+    description: '5 分钟完成安装、连接第一台设备、看懂界面结构'
   },
   {
     title: '功能介绍',
     href: '/docs/features/overview',
-    icon: '✨',
-    description: '六大板块逐项说明：主页、系统、刷机、Root、资源、互联',
-    gradient: 'bg-violet-50 dark:bg-violet-900/20',
-    border: 'border-violet-200 dark:border-violet-700',
-    iconBg: 'bg-violet-500',
-    hoverColor: 'group-hover:text-violet-600 dark:group-hover:text-violet-400'
+    description: '六大板块逐项说明：主页、系统、刷机、Root、资源、互联'
   },
   {
     title: '操作流程',
     href: '/docs/workflow/first-connection',
-    icon: '🔄',
-    description: '连接、刷机、Root、救砖、局域网互联的标准步骤',
-    gradient: 'bg-amber-50 dark:bg-amber-900/20',
-    border: 'border-amber-200 dark:border-amber-700',
-    iconBg: 'bg-amber-500',
-    hoverColor: 'group-hover:text-amber-600 dark:group-hover:text-amber-400'
+    description: '连接、刷机、Root、救砖、局域网互联的标准步骤'
   },
   {
     title: '安装指南',
     href: '/docs/installation/requirements',
-    icon: '🔧',
-    description: '系统要求与 Windows / macOS / Linux 安装步骤',
-    gradient: 'bg-green-50 dark:bg-green-900/20',
-    border: 'border-green-200 dark:border-green-700',
-    iconBg: 'bg-green-500',
-    hoverColor: 'group-hover:text-green-600 dark:group-hover:text-green-400'
+    description: '系统要求与 Windows / macOS / Linux 安装步骤'
   },
   {
     title: '设备连接',
     href: '/docs/device/linksys',
-    icon: '📱',
-    description: '系统 / Fastboot / Recovery / EDL 四种模式的原理与配置',
-    gradient: 'bg-purple-50 dark:bg-purple-900/20',
-    border: 'border-purple-200 dark:border-purple-700',
-    iconBg: 'bg-purple-500',
-    hoverColor: 'group-hover:text-purple-600 dark:group-hover:text-purple-400'
+    description: '系统 / Fastboot / Recovery / EDL 四种模式的原理与配置'
   },
   {
     title: '故障排除',
     href: '/docs/troubleshooting/faq',
-    icon: '🩺',
-    description: '装不上、连不上、刷不动、扫不到的排查清单',
-    gradient: 'bg-red-50 dark:bg-red-900/20',
-    border: 'border-red-200 dark:border-red-700',
-    iconBg: 'bg-red-500',
-    hoverColor: 'group-hover:text-red-600 dark:group-hover:text-red-400'
+    description: '装不上、连不上、刷不动、扫不到时的排查清单'
   }
 ];
 
-// 页面标题和描述，优先使用 Markdown 文件中的信息
 const pageTitle = docsContent?.frontmatter.title || '文档中心';
-const pageDescription = docsContent?.frontmatter.description || `${SITE_CONFIG.name}完整使用指南和开发文档`;
+const pageDescription = docsContent?.frontmatter.description || `${SITE_CONFIG.name} 完整使用指南和开发文档`;
 ---
 
-<DocsLayout
-  title={pageTitle}
-  description={pageDescription}
->
-  <div class="not-prose">
-    <!-- 欢迎区域 -->
-    <div class="text-center mb-12">
-      <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full mb-4">
-        <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-        </svg>
+<DocsLayout title={pageTitle} description={pageDescription}>
+  <div class="not-prose space-y-9">
+    <!-- 分类入口 -->
+    <section>
+      <div class="mb-3 flex items-baseline justify-between gap-4">
+        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">按主题浏览</h2>
+        <span class="text-xs text-gray-400 dark:text-gray-500">{quickNavCards.length} 个分类</span>
       </div>
-      <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">{SITE_CONFIG.name}文档中心</h1>
-      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-        从安装配置到高级功能，这里有您需要的所有信息
-      </p>
-    </div>
-
-    <!-- 快速导航卡片 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-      {quickNavCards.map((card) => (
-        <a href={card.href} class={`group block p-6 ${card.gradient} rounded-xl border ${card.border} hover:shadow-md transition-all duration-300`}>
-          <div class="flex items-center mb-4">
-            <div class={`w-10 h-10 ${card.iconBg} rounded-lg flex items-center justify-center mr-3`}>
-              <span class="text-white text-xl">{card.icon}</span>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {quickNavCards.map((card, index) => (
+          <a
+            href={card.href}
+            class="group flex flex-col justify-between gap-5 rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-600"
+          >
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <h3 class="text-[15px] font-semibold text-gray-900 dark:text-white">
+                  {card.title}
+                </h3>
+                <span class="font-mono text-[11px] text-gray-400 dark:text-gray-500">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              </div>
+              <p class="text-[13px] leading-6 text-gray-500 dark:text-gray-400">
+                {card.description}
+              </p>
             </div>
-            <h3 class={`text-lg font-semibold text-gray-900 dark:text-white ${card.hoverColor}`}>{card.title}</h3>
-          </div>
-          <p class="text-gray-600 dark:text-gray-300 text-sm">
-            {card.description}
-          </p>
-        </a>
-      ))}
-    </div>
-
-    <!-- 动态 Markdown 内容 -->
-    {docsContent && docsContent.htmlContent && (
-      <div class="mb-12">
-        <div class="prose prose-gray dark:prose-invert max-w-none bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <div set:html={docsContent.htmlContent} />
-        </div>
+            <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-400 transition-colors group-hover:text-blue-600 dark:text-gray-500 dark:group-hover:text-blue-400">
+              查看文档
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        ))}
       </div>
-    )}
+    </section>
 
-    <!-- 热门文档 -->
-    <div class="mb-8">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">热门文档</h2>
-      <div class="space-y-4">
-        {popularDocsData.length > 0 ? (
-          popularDocsData.map((doc) => (
-            <a href={doc.href} class="flex items-center p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-300">
-              <span class="text-2xl mr-4">{doc.icon}</span>
-              <div>
-                <h3 class="font-semibold text-gray-900 dark:text-white">{doc.title}</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-sm">{doc.description}</p>
-              </div>
-            </a>
-          ))
-        ) : (
-          <!-- 回退内容 -->
-          <div class="space-y-4">
-            <a href="/docs/getting-started" class="flex items-center p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-300">
-              <span class="text-2xl mr-4">🚀</span>
-              <div>
-                <h3 class="font-semibold text-gray-900 dark:text-white">快速入门指南</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-sm">学习如何快速连接和控制您的Android设备</p>
-              </div>
-            </a>
-            <a href="/docs/troubleshooting/faq" class="flex items-center p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-300">
-              <span class="text-2xl mr-4">❓</span>
-              <div>
-                <h3 class="font-semibold text-gray-900 dark:text-white">常见问题解答</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-sm">快速找到常见问题的解决方案</p>
-              </div>
-            </a>
+    <!-- 常用文档 -->
+    {
+      popularDocsData.length > 0 && (
+        <section>
+          <h2 class="mb-3 text-sm font-semibold text-gray-900 dark:text-white">常用文档</h2>
+          <div class="grid grid-cols-1 gap-x-8 border-t border-gray-200 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-3">
+            {popularDocsData.map((doc) => (
+              <a
+                href={doc.href}
+                class="group flex items-start justify-between gap-3 border-b border-gray-100 py-3 dark:border-gray-800"
+              >
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-medium text-gray-800 transition-colors group-hover:text-blue-600 dark:text-gray-200 dark:group-hover:text-blue-400">
+                    {doc.title}
+                  </span>
+                  {doc.description && (
+                    <span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">
+                      {doc.description}
+                    </span>
+                  )}
+                </span>
+                <svg
+                  class="mt-1 h-3.5 w-3.5 flex-shrink-0 text-gray-300 transition-colors group-hover:text-gray-500 dark:text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 6l6 6-6 6" />
+                </svg>
+              </a>
+            ))}
           </div>
-        )}
-      </div>
-    </div>
+        </section>
+      )
+    }
 
-    <!-- 需要帮助 -->
-    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 text-center">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">需要更多帮助？</h3>
-      <p class="text-gray-600 dark:text-gray-300 mb-4">
-        如果您在文档中没有找到需要的信息，我们的技术支持团队随时为您提供帮助。
-      </p>
+    <!-- 文档说明（来自 docs/README.md） -->
+    {
+      docsContent && docsContent.htmlContent && (
+        <section class="rounded-lg border border-gray-200 bg-white px-5 py-6 dark:border-gray-800 dark:bg-gray-900 sm:px-8">
+          <div class="prose prose-gray max-w-none dark:prose-invert" set:html={docsContent.htmlContent} />
+        </section>
+      )
+    }
+
+    <!-- 联系支持 -->
+    <div class="flex flex-col gap-2 border-t border-gray-200 pt-5 text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between">
+      <span>没有找到需要的内容？</span>
+      <div class="flex items-center gap-5">
+        <a href="/feedback" class="text-gray-700 transition-colors hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">提交反馈</a>
+        <a href="mailto:web@lacs.top" class="text-gray-700 transition-colors hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">web@lacs.top</a>
+      </div>
     </div>
   </div>
 </DocsLayout>
