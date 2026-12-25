@@ -1,0 +1,42 @@
+---
+/**
+ * 首页 Hero 背景：点阵网格 + 柔和光晕 + 底部渐隐
+ * 采用开源 Hero 常见的 Dot Pattern + mask 实现，纯 CSS 不增加 JS。
+ */
+---
+
+<div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+  <div class="hero-dot-pattern absolute inset-0"></div>
+  <div class="absolute -top-32 left-[4%] h-[420px] w-[420px] rounded-full bg-blue-500/10 blur-[120px] dark:bg-blue-500/15"></div>
+  <div class="absolute -bottom-28 right-[2%] h-[380px] w-[380px] rounded-full bg-sky-400/10 blur-[120px] dark:bg-sky-400/10"></div>
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white dark:to-black"></div>
+</div>
+
+<style>
+  .hero-dot-pattern {
+    background-image: radial-gradient(circle, rgba(17, 24, 39, 0.14) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 38%, #000 22%, transparent 76%);
+    mask-image: radial-gradient(ellipse 78% 68% at 50% 38%, #000 22%, transparent 76%);
+    animation: hero-dot-drift 32s linear infinite;
+  }
+
+  :global(.dark) .hero-dot-pattern {
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  }
+
+  @keyframes hero-dot-drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 26px 26px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-dot-pattern {
+      animation: none;
+    }
+  }
+</style>

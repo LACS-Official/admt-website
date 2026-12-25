@@ -20,6 +20,19 @@ function formatDate(dateString: string) {
   }
 }
 
+function formatShortDate(dateString: string) {
+  try {
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return "";
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  } catch (error) {
+    return "";
+  }
+}
+
 function getVersionTypeClass(version: any) {
   if (version.isStable) return "version-type-stable";
   if (version.isBeta) return "version-type-beta";
@@ -51,8 +64,8 @@ function formatUpdateNotes(notes: string) {
 }
 ---
 
-<div id="version-history-section" class="version-history-section">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div id="version-history-section" class="version-history-section scroll-mt-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- 标题 -->
     <div class="text-center mb-8 md:mb-12">
       <h3
@@ -73,67 +86,152 @@ function formatUpdateNotes(notes: string) {
     <div id="version-history-content">
       {
         versions.length > 0 ? (
-          <div class="space-y-4 md:space-y-6">
-            {versions.map((version: any) => (
-              <div class="version-item bg-white dark:bg-gray-800/50 rounded-2xl p-4 md:p-8 border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-300">
-                <div class="version-header flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 mb-4 md:mb-6">
-                  <div class="version-info">
-                    <div class="flex items-center gap-3">
-                      <div class="version-number text-xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                        v{version.version}
+          <div>
+            <!-- 小屏横向版本跳转 -->
+            <div class="version-mobile-nav mb-4 flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label="版本快速跳转">
+              {versions.map((version: any) => (
+                <a
+                  href={`#v${version.version}`}
+                  data-version-link={version.version}
+                  class="version-mobile-link flex-shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 font-mono text-xs text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-500 dark:hover:text-white"
+                >
+                  v{version.version}
+                </a>
+              ))}
+            </div>
+
+            <div class="flex items-start gap-6 xl:gap-8">
+              <!-- 版本卡片列表 -->
+              <div class="min-w-0 flex-1 space-y-4 md:space-y-6">
+                {versions.map((version: any) => (
+                  <article
+                    id={`v${version.version}`}
+                    data-version-item={version.version}
+                    class="version-item group scroll-mt-24 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 dark:border-gray-700 dark:bg-gray-800/50 md:p-8"
+                  >
+                    <div class="version-header mb-4 flex flex-col justify-between gap-3 md:mb-6 md:flex-row md:items-center md:gap-4">
+                      <div class="version-info">
+                        <div class="flex items-center gap-3">
+                          <div class="version-number text-xl font-bold text-gray-900 dark:text-white md:text-3xl">
+                            v{version.version}
+                          </div>
+                          <a
+                            href={`#v${version.version}`}
+                            class="version-anchor rounded px-1 text-base text-gray-300 opacity-0 transition-opacity hover:text-gray-600 focus:opacity-100 group-hover:opacity-100 dark:text-gray-600 dark:hover:text-gray-300"
+                            aria-label={`版本 v${version.version} 定位链接`}
+                          >
+                            #
+                          </a>
+                          <span
+                            class={`version-type rounded-full px-3 py-1 text-xs font-semibold ${getVersionTypeClass(version)}`}
+                          >
+                            {getVersionTypeLabel(version)}
+                          </span>
+                          {version.isLatest && (
+                            <span
+                              class="latest-badge rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                              data-i18n-key="versionLatestStable"
+                            >
+                              最新稳定版
+                            </span>
+                          )}
+                        </div>
+                        <div class="version-date mt-2 text-sm text-gray-500 dark:text-gray-400">
+                          发布于 {formatDate(version.releaseDate)}
+                        </div>
                       </div>
-                      <span
-                        class={`version-type px-3 py-1 rounded-full text-xs font-semibold ${getVersionTypeClass(version)}`}
-                      >
-                        {getVersionTypeLabel(version)}
-                      </span>
-                      {version.isLatest && (
-                        <span 
-                          class="latest-badge bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full text-xs font-semibold"
-                          data-i18n-key="versionLatestStable"
+                    </div>
+
+                    {version.releaseNotes && (
+                      <div class="version-notes mb-6 rounded-xl bg-gray-50 p-5 dark:bg-gray-900/50">
+                        <div class="mb-3 font-bold text-gray-900 dark:text-white">
+                          更新内容
+                        </div>
+                        <div
+                          class="space-y-1 leading-relaxed text-gray-700 dark:text-gray-300"
+                          set:html={formatUpdateNotes(version.releaseNotes)}
+                        />
+                      </div>
+                    )}
+
+                    {!version.isLatest && (
+                      <div class="version-notice flex items-center gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-200">
+                        <svg
+                          class="h-5 w-5 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
                         >
-                          最新稳定版
+                          <path
+                            fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                            clip-rule="evenodd"
+                          />
+                        </svg>
+                        <span>
+                          提示：此版本不提供下载链接。为了您的安全和最佳体验，请下载最新版本。
                         </span>
-                      )}
-                    </div>
-                    <div class="version-date text-sm text-gray-500 dark:text-gray-400 mt-2">
-                      发布于 {formatDate(version.releaseDate)}
-                    </div>
-                  </div>
-                </div>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
 
-                {version.releaseNotes && (
-                  <div class="version-notes bg-gray-50 dark:bg-gray-900/50 rounded-xl p-5 mb-6">
-                    <div class="font-bold text-gray-900 dark:text-white mb-3">
-                      更新内容
-                    </div>
-                    <div
-                      class="text-gray-700 dark:text-gray-300 space-y-1 leading-relaxed"
-                      set:html={formatUpdateNotes(version.releaseNotes)}
-                    />
-                  </div>
-                )}
-
-                {!version.isLatest && (
-                  <div class="version-notice p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 rounded-xl text-sm text-amber-800 dark:text-amber-200 flex items-center gap-3">
-                    <svg
-                      class="w-5 h-5 flex-shrink-0"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
+              <!-- 桌面端右侧快速跳转栏 -->
+              <aside
+                class="version-sidebar sticky top-24 hidden w-48 flex-shrink-0 xl:w-56 lg:block"
+                aria-label="版本快速跳转"
+              >
+                <div class="rounded-xl border border-gray-200 bg-white/80 p-3 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/60">
+                  <div class="flex items-center justify-between px-2 pb-2">
+                    <span
+                      class="text-xs font-semibold text-gray-900 dark:text-white"
+                      data-i18n-key="versionNavTitle"
                     >
-                      <path
-                        fill-rule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    <span>
-                      提示：此版本不提供下载链接。为了您的安全和最佳体验，请下载最新版本。
+                      版本导航
+                    </span>
+                    <span class="font-mono text-[11px] text-gray-400 dark:text-gray-500">
+                      {versions.length}
                     </span>
                   </div>
-                )}
-              </div>
-            ))}
+                  <nav
+                    class="version-nav max-h-[calc(100vh-13rem)] space-y-0.5 overflow-y-auto pr-0.5"
+                    aria-label="版本列表"
+                  >
+                    {versions.map((version: any) => (
+                      <a
+                        href={`#v${version.version}`}
+                        data-version-link={version.version}
+                        class="version-nav-link flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-gray-600 transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/60 dark:hover:text-gray-100"
+                      >
+                        <span class="version-nav-dot h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gray-300 transition-colors duration-150 dark:bg-gray-600" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block font-mono text-[13px] leading-5">
+                            v{version.version}
+                          </span>
+                          <span class="block text-[11px] leading-4 text-gray-400 dark:text-gray-500">
+                            {formatShortDate(version.releaseDate)}
+                          </span>
+                        </span>
+                        {version.isLatest && (
+                          <span class="version-nav-latest rounded bg-gray-900 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-white dark:bg-white dark:text-black">
+                            NEW
+                          </span>
+                        )}
+                      </a>
+                    ))}
+                  </nav>
+                  <a
+                    href="#version-history-section"
+                    class="mt-2 flex items-center justify-center gap-1.5 rounded-lg border-t border-gray-100 px-2 py-2 text-[11px] text-gray-500 transition-colors hover:text-gray-900 dark:border-gray-800 dark:text-gray-400 dark:hover:text-white"
+                  >
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                    </svg>
+                    <span data-i18n-key="versionNavBackTop">回到顶部</span>
+                  </a>
+                </div>
+              </aside>
+            </div>
           </div>
         ) : (
           <div class="text-center py-20 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800">
@@ -163,6 +261,73 @@ function formatUpdateNotes(notes: string) {
   </div>
 </div>
 
+<script>
+  function initVersionHistoryNav() {
+    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-version-item]"));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-version-link]"));
+    if (!items.length || !links.length) return;
+
+    let activeId = "";
+    const setActive = (id: string) => {
+      if (!id || id === activeId) return;
+      activeId = id;
+      links.forEach((link) => {
+        link.classList.toggle("is-active", link.getAttribute("data-version-link") === id);
+      });
+    };
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    links.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const id = link.getAttribute("data-version-link");
+        const target = id ? document.getElementById(`v${id}`) : null;
+        if (!id || !target) return;
+        event.preventDefault();
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+        history.replaceState(null, "", `#${target.id}`);
+        setActive(id);
+      });
+    });
+
+    // 滚动时高亮当前所在版本
+    let ticking = false;
+    const updateActive = () => {
+      const threshold = 140;
+      let current = items[0]?.getAttribute("data-version-item") ?? "";
+      for (const item of items) {
+        if (item.getBoundingClientRect().top <= threshold) {
+          current = item.getAttribute("data-version-item") ?? current;
+        } else {
+          break;
+        }
+      }
+      // 滚到底部时高亮最后一个版本
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = items[items.length - 1]?.getAttribute("data-version-item") ?? current;
+      }
+      setActive(current);
+      ticking = false;
+    };
+
+    const requestUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateActive);
+    };
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    updateActive();
+  }
+
+  initVersionHistoryNav();
+  document.addEventListener("astro:page-load", initVersionHistoryNav);
+</script>
+
 <style>
   .version-history-section {
     @apply py-12 md:py-24;
@@ -178,5 +343,33 @@ function formatUpdateNotes(notes: string) {
 
   .version-type-prerelease {
     @apply bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400;
+  }
+
+  .version-nav-link.is-active {
+    @apply bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white;
+  }
+
+  .version-nav-link.is-active .version-nav-dot {
+    @apply bg-gray-900 dark:bg-white;
+  }
+
+  .version-mobile-link.is-active {
+    @apply border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-black;
+  }
+
+  .version-nav::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .version-nav::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-200 dark:bg-gray-700;
+  }
+
+  .version-mobile-nav::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .version-mobile-nav::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-200 dark:bg-gray-700;
   }
 </style>

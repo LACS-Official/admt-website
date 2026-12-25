@@ -44,11 +44,15 @@ export const translations = {
     footerAgreementCollection: "信息收集说明",
 
     // 首页
-    homeOpenSourceBanner: "🎉 ADMT 现已全面开源",
+    homeOpenSourceBanner: "ADMT 现已全面开源",
     homeGoToGithub: "前往 GitHub 仓库",
     homeHeroDownload: "立即下载",
     homeHeroGithub: "GitHub 源码",
     homeHeroLearnMore: "了解详情",
+    homeHeroStatPlatforms: "平台支持",
+    homeHeroStatScreenshots: "真实界面截图",
+    homeHeroStatOpenSource: "完全开源",
+    homeHeroShowcaseAlt: "玩机管家界面预览",
     homeShowcaseTitle: "看见每一处细节",
     homeShowcaseDesc: "硬件实时状态卡片、五类设备信息与多曲线监控图表同屏呈现，复杂的 Android 设备状态一眼读懂。",
     homeShowcaseFeature1: "电池、温度、存储与内存状态卡片",
@@ -243,6 +247,8 @@ export const translations = {
     versionBeta: "测试版",
     versionPrerelease: "预览版",
     versionReleasedAt: "发布于 ",
+    versionNavTitle: "版本导航",
+    versionNavBackTop: "回到顶部",
 
     // 常用按钮/标语
     languageName: "中文",
@@ -298,11 +304,15 @@ export const translations = {
     footerAgreementCollection: "Information Collection Notice",
 
     // 首页
-    homeOpenSourceBanner: "🎉 ADMT is now fully open source",
+    homeOpenSourceBanner: "ADMT is now fully open source",
     homeGoToGithub: "Visit GitHub Repo",
     homeHeroDownload: "Download Now",
     homeHeroGithub: "GitHub Source",
     homeHeroLearnMore: "Learn More",
+    homeHeroStatPlatforms: "Platforms",
+    homeHeroStatScreenshots: "Real UI Screenshots",
+    homeHeroStatOpenSource: "Open Source",
+    homeHeroShowcaseAlt: "ADMT interface preview",
     homeShowcaseTitle: "See Every Detail Clearly",
     homeShowcaseDesc: "Live battery, temperature, storage and memory cards, five device info tabs and multi-curve monitoring charts on one screen.",
     homeShowcaseFeature1: "Battery, temperature, storage and memory status cards",
@@ -497,6 +507,8 @@ export const translations = {
     versionBeta: "Beta",
     versionPrerelease: "Preview",
     versionReleasedAt: "Released on ",
+    versionNavTitle: "Versions",
+    versionNavBackTop: "Back to top",
 
     // 常用按钮/标语
     languageName: "English",
